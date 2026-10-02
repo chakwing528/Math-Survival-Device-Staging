@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Survival 首次效果卡頓及手機排版對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#e9f2ff;font:17px/1.6 system-ui;padding:24px max(20px,env(safe-area-inset-left))}main{max-width:820px;margin:auto}h1{font-size:clamp(24px,5vw,36px);line-height:1.2}h2{font-size:21px}a{color:#9fe8ff}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px;margin:24px 0}nav a{display:block;padding:18px;border:1px solid #4a7893;border-radius:12px;text-decoration:none;background:#1a3045}nav a strong{display:block;color:white;font-size:20px}nav a span{font-size:14px;color:#bfd3e5}.note{padding:14px;background:#273b34;border-left:4px solid #8ac9a8}li{margin:8px 0}.muted{color:#aac0d4;font-size:14px}
+</style></head><body><main>
+<p>Math Survival · 獨立公開 staging · 首次效果及 UI 修正</p>
+<h1>相同模型及畫質，比較突發卡頓與結算排版</h1>
+<p class="note">固定 TEST/00；所有雲端排行榜及上傳已停用，請勿輸入真實學生資料。此處不是正式版，也不會覆寫上一批對照入口。</p>
+<nav aria-label="首次效果及手機排版對照">
+<a href="baseline/?mode=touch&amp;quality=medium&amp;assets=pilot&amp;lighting=baseline&amp;scene=baseline&amp;debug=perf&amp;record=1"><strong>A　V3.13 保留對照版</strong><span>原有執行期及舊 UI；保留已知頂部警示／結算排版問題，供相同條件比較。</span></a>
+<a href="candidate/?mode=touch&amp;quality=medium&amp;assets=pilot&amp;lighting=baseline&amp;scene=baseline&amp;debug=perf&amp;record=1"><strong>B　V3.14 修正候選</strong><span>首次效果預熱、固定補給燈光數量、手機結算及診斷修正。不是手機效能保證。</span></a>
+</nav>
+<h2>兩邊保持相同的設定</h2>
+<p>同一部手機、同一瀏覽器、橫屏、medium；精簡模型開啟，主光影保持原設定，遠樹替身關閉。不要在 A/B 之間改畫質或另外開啟 scene／lighting 試驗。</p>
+<ol>
+<li>每次先讓手機冷卻，記低 iOS 版本、低耗電模式及亮度。分別重新載入 A、B；B 的準備畫面完成後才進入遊戲。</li>
+<li>留意第一次開火、第一次命中、第一次出現補給、答題／返回、死亡／結算及重玩有沒有明顯停頓。之後持續移動及連射，記低開始 lag 的時間和發熱。</li>
+<li>測試瀏覽器工具列顯示／收起、旋轉後返回橫屏。B 的題目和結算標題不應被測試橫額遮住，長報告可捲動，「再玩一次／返回主選單」應可按。</li>
+<li>各版本玩約 15 分鐘並調轉次序重測；自然遊玩有隨機差異，不是完全固定 benchmark。</li>
+<li>暫停或結算後開啟「效能記錄」並下載 JSON。A 保留舊欄位能力；缺少新診斷不可當作零次卡頓。離開或重新載入前請下載，檔案可自行改名標示 A／B。</li>
+</ol>
+<p class="muted">效能 JSON 只在分頁記憶體，沒有自動上傳；不含班別、學號、題目或成績。畫面瞬間 FPS 和自動瀏覽器測試都不能取代真機長局結果。</p>
+</main></body></html>
