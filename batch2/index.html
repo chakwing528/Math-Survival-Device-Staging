@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Survival 手機效能對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#e9f2ff;font:17px/1.6 system-ui;padding:24px max(20px,env(safe-area-inset-left))}main{max-width:820px;margin:auto}h1{font-size:clamp(24px,5vw,36px);line-height:1.2}h2{font-size:21px}a{color:#9fe8ff}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:24px 0}nav a{display:block;padding:18px;border:1px solid #4a7893;border-radius:12px;text-decoration:none;background:#1a3045}nav a strong{display:block;color:white;font-size:20px}nav a span{font-size:14px;color:#bfd3e5}.note{padding:14px;background:#273b34;border-left:4px solid #8ac9a8}li{margin:8px 0}.muted{color:#aac0d4;font-size:14px}
+</style></head><body><main>
+<p>Math Survival · 獨立公開 staging · 第二批</p><h1>同一部手機，逐項比較流暢度</h1>
+<p class="note">所有入口使用 TEST/00；雲端排行榜及上傳已停用，不輸入真實學生資料。呢度唔係正式版。</p>
+<nav aria-label="效能對照版本">
+<a href="baseline/?mode=touch&amp;quality=medium&amp;debug=perf&amp;record=1"><strong>A　V3.12 對照版</strong><span>第一批執行期優化，原始模型及燈光。</span></a>
+<a href="candidate/?mode=touch&amp;quality=medium&amp;assets=pilot&amp;lighting=baseline&amp;scene=baseline&amp;debug=perf&amp;record=1"><strong>B　V3.13 精簡模型</strong><span>士兵、兩款樹及未用殭屍動畫精簡；保持原燈光。</span></a>
+<a href="candidate/?mode=touch&amp;quality=medium&amp;assets=pilot&amp;lighting=baseline&amp;scene=pilot&amp;debug=perf&amp;record=1"><strong>C　V3.13 模型及遠景</strong><span>B 加遠樹替身及裝飾燈光減負；實驗候選，留意樹木切換。</span></a>
+<a href="candidate/?mode=touch&amp;quality=medium&amp;assets=baseline&amp;lighting=baseline&amp;scene=baseline&amp;debug=perf&amp;record=1"><strong>D　V3.13 原設定控制組</strong><span>新程式、原始素材／場景；用作排除非模型差異。</span></a>
+</nav>
+<h2>iPhone 17 Pro 測試次序</h2>
+<ol><li>先記低 iOS 版本；用 Safari、橫屏、同一畫質及亮度。關閉低耗電模式，開始各版本前讓手機冷卻。</li>
+<li>先 A 再 B，每個玩 15 分鐘；有時間再調轉次序重測。C 獨立測試，唔好一次改燈光或畫質。</li>
+<li>各局做相同動作：移動／轉視角、取得武器後連射、答題包、死亡結算、再玩一次。呢個係自然遊玩測試，場景有隨機差異，唔係完全固定 benchmark。</li>
+<li>進場會自動記效能。暫停或結算後打開左下「效能記錄」，下載 JSON；分享前先將檔名改成 A、B 或 C，避免覆蓋。</li>
+<li>記錄：幾多分鐘開始 lag、機身發熱程度、答題／結算是否正常、遠樹有冇閃爍／跳樣。截圖可見 FPS、p95 及超過 100ms 次數。</li></ol>
+<p>如 C 樹木外觀有問題，返回 B；兩者都可隨時返回 A。新燈光只作另外觀感比較：<a href="candidate/?mode=touch&amp;quality=medium&amp;assets=pilot&amp;lighting=pilot&amp;scene=baseline&amp;debug=perf&amp;record=1">模型加新燈光</a>。</p>
+<p class="muted">FPS 係實際記錄而非保證。p95 反映最近 600 個繪圖間隔；暫停／答題唔計入遊玩幀距。記錄只留在此分頁記憶體，離開前請下載；沒有自動上傳。</p>
+</main></body></html>

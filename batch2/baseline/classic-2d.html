@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; worker-src 'self' blob:; form-action 'none'; base-uri 'self'; object-src 'none'">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Math Survival - Optimized & Modular</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script src="js/topics/indices.js"></script>
+    <script src="js/topics/expansion.js"></script>
+    <script src="js/topics/factorization.js"></script>
+    <script src="js/topics/rounding.js"></script>
+
+    <style>
+        /* 嚴格全螢幕無黑邊設定，杜絕任何滾動條與走位 */
+        html, body {
+            margin: 0; padding: 0; overflow: hidden;
+            width: 100%; height: 100%;
+            background-color: #0f172a; 
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; -webkit-user-select: none; touch-action: none;
+        }
+
+        #game-wrapper {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+        }
+
+        #gameCanvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+        
+        #loading-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #1e293b; display: flex; justify-content: center; align-items: center;
+            color: #fbbf24; font-size: 32px; font-weight: bold; z-index: 1000;
+            flex-direction: column; text-align: center; line-height: 1.5;
+        }
+
+        /* --- 裝置橫向鎖死介面 --- */
+        #portrait-lock {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #0f172a; z-index: 999999;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: #fbbf24; text-align: center;
+        }
+        @media screen and (orientation: portrait) {
+            #portrait-lock { display: flex; }
+        }
+
+        #start-menu {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.95); display: none; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 500; gap: 12px;
+        }
+        .diff-btn {
+            background: #3b82f6; color: white; border: 2px solid #94a3b8; padding: 12px 20px;
+            font-size: 22px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 280px;
+            transition: background 0.2s; line-height: 1.2;
+        }
+        .diff-btn:hover { background: #2563eb; }
+
+        /* 鍵盤操作指引的按鍵樣式 */
+        .key {
+            width: 50px; height: 50px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: bold; font-size: 24px;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 8px;
+            border-bottom: 5px solid #94a3b8;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+
+        #math-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 600; display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        .math-container {
+            background: #1e293b; padding: 30px; border-radius: 12px;
+            border: 4px solid #38bdf8; width: 85%; max-width: 600px; max-height: 90%; overflow-y: auto;
+            text-align: center; color: white; box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        #math-timer-bg { width: 100%; height: 12px; background: #334155; margin-bottom: 20px; border-radius: 6px; overflow: hidden;}
+        #math-timer-bar { height: 100%; background: #4ade80; width: 100%; transition: width 0.1s linear, background-color 0.3s; }
+        #math-question-content { font-size: 20px; margin-bottom: 25px; overflow-x: auto; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;}
+        .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .mcq-btn {
+            background: #334155; border: 2px solid #64748b; padding: 15px;
+            border-radius: 8px; color: white; font-size: 20px; cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 15px;
+        }
+        .mcq-btn:hover { background: #475569; border-color: #fbbf24; }
+        .mcq-label { color: #fbbf24; font-weight: bold; font-size: 24px; }
+
+        /* --- 原生響應式排版 UI (移除強制縮放，杜絕排版崩壞) --- */
+        #ui-container {
+            position: absolute; top: 10px; left: 10px; bottom: 10px; width: 220px; 
+            display: flex; flex-direction: column; gap: 8px; z-index: 10; pointer-events: none;
+            max-height: calc(100% - 20px); /* 絕對防止 UI 溢出導致滾動條 */
+        }
+        .ui-box { 
+            background: rgba(241, 245, 249, 0.30); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            border: 2px solid rgba(148, 163, 184, 0.6); border-radius: 8px; padding: 8px; 
+            pointer-events: auto; flex-shrink: 0;
+        }
+        .player-info-wrapper { display: flex; align-items: center; gap: 10px; }
+        #hp-bar-bg { width: 100%; height: 12px; background: #cbd5e1; border: 2px solid #475569; margin-bottom: 6px; }
+        #ui-hp-fill { height: 100%; background: #22c55e; width: 100%; }
+        
+        #kill-bar-bg { width: 100%; height: 10px; background: #cbd5e1; border: 2px solid #475569; margin-bottom: 4px; border-radius: 4px; overflow: hidden; }
+        #ui-kill-fill { height: 100%; background: #f59e0b; width: 0%; transition: width 0.2s; }
+
+        .black-text { color: #000000; font-weight: bold; font-size: 14px; line-height: 1.5; }
+        
+        /* 雙行平排的魔物清單設計 - 絕對防止換行 */
+        .monster-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 6px 4px; 
+            justify-items: center; 
+            padding: 4px 0; 
+        }
+        .monster-item { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; overflow: hidden; }
+        .monster-item.boss { grid-column: span 2; justify-content: center; width: auto; gap: 10px; }
+        .monster-count { color: #000000; font-weight: bold; font-size: 16px; white-space: nowrap; } 
+        
+        /* 解決 Flexbox 內容溢出撐破容器的終極修復 (min-height: 0) */
+        #leaderboard-box { flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+        #leaderboard-box h3 { margin: 0 0 8px 0; color: #000; text-align: center; font-size: 15px; flex-shrink: 0; }
+        #leaderboard-list { 
+            margin: 0; padding: 0; list-style-type: none;
+            color: #000; font-weight: bold; font-size: 12px; 
+            overflow-y: auto; flex: 1 1 auto;
+        }
+        #leaderboard-list li { 
+            display: grid; 
+            grid-template-columns: 22px 35px 1fr 38px 25px; 
+            gap: 4px; margin-bottom: 4px; padding: 2px 0; align-items: center; 
+        }
+        #leaderboard-list li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* --- 中央彈出的上傳成績表單 --- */
+        #submit-form { 
+            display: none; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 12px; 
+            position: absolute; 
+            top: 40%; /* 遊戲結算置中位置 */
+            transform: translate(-50%, 0); 
+            background: rgba(30, 41, 59, 0.95); 
+            padding: 25px; 
+            border-radius: 12px;
+            border: 2px solid #fbbf24; 
+            z-index: 1000; 
+            width: 320px; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        #submit-form button { background: #3b82f6; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; font-weight: bold; font-size: 16px; box-sizing: border-box; margin: 0; transition: 0.2s; }
+        #submit-form button:hover { background: #2563eb; }
+
+        /* 版本號標籤 */
+        #version-tag {
+            position: absolute; bottom: 5px; left: 240px; color: rgba(255,255,255, 0.3);
+            font-size: 12px; font-weight: bold; z-index: 100; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="portrait-lock">
+        <div id="portrait-lock-content" style="display:flex; flex-direction:column; align-items:center;">
+            <svg viewBox="0 0 24 24" width="80" height="80" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 20px;">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+            </svg>
+            <p style="margin: 0; font-size: 36px; font-weight: bold;">請把裝置轉為橫向</p>
+            <p style="margin: 15px 0 0 0; font-size: 20px; color: #cbd5e1;">進入遊戲前，請將您的 iPad 或手機橫放</p>
+        </div>
+    </div>
+
+    <div id="game-wrapper">
+        <div id="loading-screen">
+            <div>連接伺服器並載入數據中...</div>
+            <div id="loading-subtext" style="font-size: 16px; color: #94a3b8; margin-top: 15px;">(正在嘗試讀取 Google Sheet 設定)</div>
+        </div>
+        
+        <div id="start-menu">
+            <div id="start-menu-content" style="display:flex; flex-direction:row; align-items:center; justify-content:center; gap:60px;">
+                
+                <div style="background: rgba(30, 41, 59, 0.85); padding: 35px 40px; border-radius: 16px; border: 2px solid #475569; display: flex; flex-direction: column; align-items: center; box-shadow: 0 0 25px rgba(0,0,0,0.6);">
+                    <h2 style="color: #fbbf24; margin: 0 0 25px 0; font-size: 26px; text-shadow: 1px 1px 3px #000;">⌨️ 遊戲操作指引</h2>
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 30px;">
+                        <div class="key">W</div>
+                        <div style="display: flex; gap: 8px;">
+                            <div class="key">A</div>
+                            <div class="key">S</div>
+                            <div class="key">D</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; color: #e2e8f0; font-size: 18px; line-height: 1.8;">
+                        <span style="color:#fbbf24; font-weight:bold;">W</span> : 前進 &nbsp;&nbsp;&nbsp; <span style="color:#fbbf24; font-weight:bold;">S</span> : 後退<br>
+                        <span style="color:#fbbf24; font-weight:bold;">A</span> : 向左 &nbsp;&nbsp;&nbsp; <span style="color:#fbbf24; font-weight:bold;">D</span> : 向右<br><br>
+                        <span style="color:#38bdf8; font-weight:bold;">🖱️ 滑鼠</span> : 游標瞄準方向<br>
+                        <span style="color:#ef4444; font-weight:bold;">🔘 左鍵</span> : 按住即可射擊
+                    </div>
+                </div>
+
+                <div id="right-panel" style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+                    
+                    <div id="login-selection" style="display:flex; flex-direction:column; align-items:center; gap:15px; width: 100%;">
+                        <h1 style="color: #fbbf24; font-size: 35px; margin-bottom: 15px; text-shadow: 2px 2px 4px #000; text-align: center;">請先輸入資料</h1>
+                        <input type="text" id="login-class" placeholder="班別 (例: 1A) *必填" style="width: 280px; padding: 12px; border-radius: 8px; font-size: 18px; text-align: center; border: 2px solid #94a3b8; background: #334155; color: white; box-sizing: border-box;">
+                        <input type="text" id="login-sid" placeholder="學號 (例: 01) *必填" style="width: 280px; padding: 12px; border-radius: 8px; font-size: 18px; text-align: center; border: 2px solid #94a3b8; background: #334155; color: white; box-sizing: border-box;">
+                        <button class="diff-btn" style="margin-top: 10px;" onclick="window.goToDifficulty()">下一步</button>
+                    </div>
+
+                    <div id="diff-selection" style="display:none; flex-direction:column; align-items:center; gap:12px;">
+                        <h1 style="color: #fbbf24; font-size: 35px; margin-bottom: 15px; text-shadow: 2px 2px 4px #000; text-align: center;">請選擇目標程度</h1>
+                        <button class="diff-btn" onclick="window.startGame('1')">程度 1<span style="font-size: 14px; font-weight: normal; display: block; margin-top: 4px; color: #e2e8f0;">10-50 整數加減運算<br><span style="color:#fbbf24; font-weight:bold;">(分數 x1.0)</span></span></button>
+                        <button class="diff-btn" onclick="window.startGame('2')">程度 2<span style="font-size: 14px; font-weight: normal; display: block; margin-top: 4px; color: #e2e8f0;">整數四則混合運算<br><span style="color:#fbbf24; font-weight:bold;">(分數 x1.2)</span></span></button>
+                        <button class="diff-btn" onclick="window.startGame('3')">程度 3<span style="font-size: 14px; font-weight: normal; display: block; margin-top: 4px; color: #e2e8f0;">加減混合 及 基礎指數<br><span style="color:#fbbf24; font-weight:bold;">(分數 x1.4)</span></span></button>
+                        <button class="diff-btn" onclick="window.startGame('4')">程度 4<span style="font-size: 14px; font-weight: normal; display: block; margin-top: 4px; color: #e2e8f0;">捨入/展開/因式/指數 (基礎)<br><span style="color:#fbbf24; font-weight:bold;">(分數 x1.6)</span></span></button>
+                        <button class="diff-btn" onclick="window.startGame('5')">程度 5<span style="font-size: 14px; font-weight: normal; display: block; margin-top: 4px; color: #e2e8f0;">捨入/展開/因式/指數 (進階)<br><span style="color:#fbbf24; font-weight:bold;">(分數 x1.8)</span></span></button>
+                        <button class="diff-btn" style="background: #64748b; margin-top: 10px; font-size: 18px; padding: 10px;" onclick="window.backToLogin()">返回修改資料</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="math-overlay">
+            <div id="math-container" class="math-container">
+                <h2 id="math-header" style="margin-top: 0;"></h2>
+                <div id="math-timer-bg"><div id="math-timer-bar"></div></div>
+                <div id="math-question-content"></div>
+                <div class="mcq-options" id="math-options-container"></div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="ui-container">
+            <div class="ui-box">
+                <div class="player-info-wrapper">
+                    <canvas id="player-icon" width="165" height="165" style="width: 55px; height: 55px;"></canvas>
+                    <div style="flex:1;">
+                        <div id="hp-bar-bg"><div id="ui-hp-fill"></div></div>
+                        <div class="black-text" id="ui-hp-text">HP: 100</div>
+                        <div class="black-text" id="ui-wep-name">尚未裝備</div>
+                        <div class="black-text" id="ui-ammo-text">彈藥: 0/0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-box">
+                <div style="text-align:center; color:#000; font-weight:bold; font-size:13px; margin-bottom:5px;">擊殺進度 (尚未擊斃: <span id="ui-left-text">0</span>)</div>
+                <div id="kill-bar-bg"><div id="ui-kill-fill"></div></div>
+                
+                <div style="text-align:center; color:#000; font-weight:bold; font-size:13px; margin:6px 0 4px 0;">剩餘魔物目標</div>
+                <div class="monster-grid">
+                    <div class="monster-item"><canvas id="m-icon-1" width="150" height="150" style="width: 46px; height: 46px;"></canvas><span class="monster-count" id="m-count-1">x 0</span></div>
+                    <div class="monster-item"><canvas id="m-icon-2" width="150" height="150" style="width: 46px; height: 46px;"></canvas><span class="monster-count" id="m-count-2">x 0</span></div>
+                    <div class="monster-item"><canvas id="m-icon-3" width="150" height="150" style="width: 46px; height: 46px;"></canvas><span class="monster-count" id="m-count-3">x 0</span></div>
+                    <div class="monster-item"><canvas id="m-icon-4" width="150" height="150" style="width: 46px; height: 46px;"></canvas><span class="monster-count" id="m-count-4">x 0</span></div>
+                    <div class="monster-item boss"><canvas id="m-icon-5" width="150" height="150" style="width: 46px; height: 46px;"></canvas><span class="monster-count" id="m-count-5">x 0</span></div>
+                </div>
+            </div>
+
+            <div class="ui-box" id="leaderboard-box">
+                <h3>🏆 總排行榜 🏆</h3>
+                <div id="my-rank-display" style="display: none;"></div>
+                <ol id="leaderboard-list"><li>載入排行榜中...</li></ol>
+            </div>
+        </div>
+        
+        <div id="submit-form">
+            <h3 style="margin: 0 0 5px 0; color: #fbbf24; font-size: 24px;">遊戲結束</h3>
+            <p style="color: #cbd5e1; font-size: 14px; margin: 0 0 15px 0; text-align: center;">請點擊下方按鈕上傳您的成績<br>(上傳完成後點擊畫面任意處即可重玩)</p>
+            <button onclick="window.submitScore()" style="padding: 15px; font-size: 18px;">上傳成績並觀看排名</button>
+        </div>
+
+        <div id="version-tag">Math Survival Classic V3.5</div>
+    </div>
+
+    <audio id="bgm" src="audio/bgm.mp3" loop></audio>
+    <audio id="shootSfx" src="audio/shootSfx.m4a"></audio>
+    <audio id="reloadSfx" src="audio/reloadSfx.m4a"></audio>
+    <audio id="emptyAmmoSfx" src="audio/emptyAmmoSfx.m4a"></audio>
+
+<script src="js/cloud-runtime-config.js?v=38"></script>
+<script src="js/cloud-core.js?v=38"></script>
+<script src="js/device-staging.js"></script>
+<script>
+// ==============================================================================
+// CONFIGURATION & SETUP
+// ==============================================================================
+
+function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min)) + min; }
+function getRandomExp() { let e = getRandomInt(-5, 6); return e === 0 ? 2 : e; }
+function buildEq(steps) { return steps.map(s => s.text).join(" = "); }
+function wrapHint(msg, eq) { return `${msg}<br>\\( \\displaystyle ${eq} \\)`; }
+const msgCorrect = "<span style='color:green'>正確！</span>";
+function shuffleArray(array) { 
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) { 
+        const j = Math.floor(Math.random() * (i + 1)); 
+        [arr[i], arr[j]] = [arr[j], arr[i]]; 
+    } 
+    return arr; 
+}
+
+const Cloud = globalThis.MathSurvivalCloud;
+const GAS_WEB_APP_URL = Cloud.GAS_URL;
+const GAS_LEADERBOARD_URL = GAS_WEB_APP_URL; 
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let audioInitialized = false;
+
+function initAudio() {
+    if (audioInitialized) return;
+    
+    let bgm = document.getElementById('bgm');
+    if (bgm) {
+        bgm.volume = 0.4;
+        bgm.loop = true;
+        let playPromise = bgm.play();
+        
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                audioInitialized = true;
+            }).catch(error => {
+                console.warn("瀏覽器擋下了自動播放，等待玩家點擊後再次嘗試", error);
+                audioInitialized = false; 
+            });
+        } else {
+            audioInitialized = true;
+        }
+    }
+    
+    let sfxIds = ['shootSfx', 'reloadSfx', 'emptyAmmoSfx'];
+    sfxIds.forEach(id => {
+        let el = document.getElementById(id);
+        if (el) { 
+            el.volume = 1.0; 
+            el.load(); 
+        }
+    });
+}
+
+// 監聽網頁可見性變化，退出或切換分頁時自動暫停音效
+document.addEventListener("visibilitychange", () => {
+    let audios = ['bgm', 'shootSfx', 'reloadSfx', 'emptyAmmoSfx'];
+    if (document.hidden) {
+        audios.forEach(id => {
+            let el = document.getElementById(id);
+            if (el) el.pause();
+        });
+    } else {
+        if (audioInitialized && gameState !== 'START_MENU') {
+            let bgm = document.getElementById('bgm');
+            if (bgm) {
+                bgm.loop = true; 
+                bgm.play().catch(e=>{});
+            }
+        }
+    }
+});
+
+const UI_BOUND = 250; 
+
+// --- 全域系統邏輯解析度 (100% 滿版無黑邊) ---
+let logicalWidth = window.innerWidth;
+let logicalHeight = window.innerHeight;
+
+// --- Control System Variables ---
+let leftJoyBase = { x: UI_BOUND + 60, y: 120 }; 
+let leftJoy = { active: false, id: null, stick: {x:0, y:0}, dir: {x:0, y:0} };
+const joyRadius = 50;
+
+const keys = { w: false, a: false, s: false, d: false };
+let isShooting = false;
+let mouseX = window.innerWidth / 2; 
+let mouseY = window.innerHeight / 2;
+
+// 動態縮放處理 - Retina 高解析度無黑邊滿版渲染
+function resizeCanvas() {
+    logicalWidth = window.innerWidth;
+    logicalHeight = window.innerHeight;
+
+    let dpr = window.devicePixelRatio || 1;
+    
+    // 設定物理像素以維持 Retina 高解析度
+    canvas.width = logicalWidth * dpr;
+    canvas.height = logicalHeight * dpr;
+    
+    ctx.resetTransform();
+    ctx.scale(dpr, dpr);
+
+    // 更新左搖桿位置至邏輯座標底端
+    leftJoyBase = { x: UI_BOUND + 60, y: logicalHeight - 100 };
+    if (!leftJoy.active) leftJoy.stick = { x: leftJoyBase.x, y: leftJoyBase.y };
+
+    // 將上傳成績表單動態定位至遊戲區正中央
+    let submitForm = document.getElementById('submit-form');
+    if (submitForm) {
+        let centerX = UI_BOUND + (logicalWidth - UI_BOUND) / 2;
+        submitForm.style.left = `${centerX}px`;
+    }
+    
+    // 動態縮放 Start Menu 使其不擁擠
+    let scaleX = window.innerWidth / 1180;
+    let scaleY = window.innerHeight / 820;
+    globalScale = Math.min(scaleX, scaleY);
+    globalScale = Math.max(0.4, Math.min(globalScale, 2.5));
+    
+    let startMenuContent = document.getElementById('start-menu-content');
+    if (startMenuContent) {
+        startMenuContent.style.transform = `scale(${globalScale})`;
+        startMenuContent.style.transformOrigin = 'center center';
+    }
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// 轉換視窗滑鼠/觸控座標為遊戲邏輯座標 (全螢幕模式為 1:1)
+function getLogicalPos(clientX, clientY) {
+    return {
+        x: clientX,
+        y: clientY
+    };
+}
+
+// Global State
+let gameState = 'START_MENU'; 
+let globalTime = 0; let shakeTime = 0; let bossAlarmTimer = 0;
+let monsterFreezeTimer = 0; // 怪物凍結計時器
+
+let currentDifficulty = '1';
+let questionBank = [];
+let currentMathType = ''; 
+let mathTimer = 0;
+let scoreSubmitted = false;
+let questionsSolved = 0;
+
+// Progression & Entity Arrays
+let enemiesKilled = 0; let totalMonstersSpawned = 0; let TOTAL_MONSTERS = 19; 
+let monstersLeft = [0, 0, 0, 0, 0, 0]; 
+let currentWave = 1;
+let lootBoxSpawnInterval = 480; let ammoBoxSpawnInterval = 180; 
+
+let monsterQueue = []; 
+let MONSTER_BASE = [
+    {tier: 1, name: "一級怪物", count: 5, hp: 8, speed: 0.5, size: 22, color: '#ef4444'},
+    {tier: 2, name: "二級怪物", count: 5, hp: 25, speed: 0.8, size: 28, color: '#f97316'},
+    {tier: 3, name: "三級怪物", count: 5, hp: 200, speed: 1.0, size: 35, color: '#eab308'},
+    {tier: 4, name: "四級怪物", count: 3, hp: 500, speed: 1.2, size: 45, color: '#84cc16'},
+    {tier: 5, name: "五級首領", count: 1, hp: 1500, speed: 1.5, size: 70, color: '#a855f7'}
+];
+
+const WEAPONS = [
+    { level: 1, name: "Lv.1 基礎手槍", damage: 1, bullets: 1, fireRate: 15, playerSpeed: 4, reloadAmmo: 30, magCapacity: 30, ammoBoxRefill: 30, color: '#fde047', glow: '#ca8a04', recoil: 4, speed: 12 },
+    { level: 2, name: "Lv.2 雙發衝鋒", damage: 1.5, bullets: 2, fireRate: 12, playerSpeed: 5, reloadAmmo: 30, magCapacity: 30, ammoBoxRefill: 30, color: '#60a5fa', glow: '#2563eb', recoil: 5, speed: 14 },
+    { level: 3, name: "Lv.3 散彈速射", damage: 2.25, bullets: 3, fireRate: 10, playerSpeed: 6, reloadAmmo: 40, magCapacity: 30, ammoBoxRefill: 30, color: '#34d399', glow: '#059669', recoil: 6, speed: 16 },
+    { level: 4, name: "Lv.4 脈衝步槍", damage: 3.4, bullets: 4, fireRate: 8, playerSpeed: 7, reloadAmmo: 40, magCapacity: 30, ammoBoxRefill: 30, color: '#f472b6', glow: '#db2777', recoil: 7, speed: 18 },
+    { level: 5, name: "Lv.5 穿甲重砲", damage: 5.1, bullets: 1, fireRate: 6, playerSpeed: 8, reloadAmmo: 50, magCapacity: 30, ammoBoxRefill: 30, color: '#a78bfa', glow: '#7c3aed', recoil: 8, speed: 20, penetrate: true },
+    { level: 6, name: "Lv.6 散射激光", damage: 7.6, bullets: 5, fireRate: 4, playerSpeed: 9, reloadAmmo: 50, magCapacity: 30, ammoBoxRefill: 30, color: '#fb923c', glow: '#ea580c', recoil: 10, speed: 22 },
+    { level: 7, name: "Lv.7 電漿風暴", damage: 11.4, bullets: 3, fireRate: 3, playerSpeed: 10, reloadAmmo: 60, magCapacity: 30, ammoBoxRefill: 30, color: '#38bdf8', glow: '#0284c7', recoil: 12, speed: 25, penetrate: true },
+    { level: 8, name: "Lv.8 終極殲滅射線", damage: 17.1, bullets: 7, fireRate: 2, playerSpeed: 10, reloadAmmo: 60, magCapacity: 30, ammoBoxRefill: 30, color: '#ffffff', glow: '#fef08a', recoil: 14, speed: 28, penetrate: true },
+    { level: 9, name: "Lv.MAX 神話武器", damage: 25.6, bullets: 9, fireRate: 1, playerSpeed: 10, reloadAmmo: 100, magCapacity: 30, ammoBoxRefill: 30, color: '#ef4444', glow: '#b91c1c', recoil: 16, speed: 30, penetrate: true }
+];
+
+let basePlayerSpeed = 4;
+
+let player = {
+    x: UI_BOUND + 100, y: 0, radius: 20, color: '#3b82f6', speed: basePlayerSpeed, hp: 100, maxHp: 100,
+    weaponLevel: -1, currentMagazine: 0, totalAmmo: 0,       
+    isReloading: false, reloadTimer: 0, angle: 0, recoilOffset: 0, lastFireTime: 0, isMoving: false
+};
+
+let bullets = []; let enemies = []; let lootBoxes = []; let ammoBoxes = []; let particles = []; let floatingTexts = [];
+
+// DOM Caching Optimization
+const uiElements = {};
+let uiReady = false;
+
+// ==============================================================================
+// VISUAL EFFECTS
+// ==============================================================================
+
+function createParticles(x, y, color, count, speed) {
+    for (let i = 0; i < count; i++) {
+        let angle = Math.random() * Math.PI * 2;
+        let v = Math.random() * speed;
+        particles.push({
+            x: x, y: y,
+            vx: Math.cos(angle) * v,
+            vy: Math.sin(angle) * v,
+            color: color,
+            size: Math.random() * 3 + 1,
+            life: 1.0,
+            decay: Math.random() * 0.05 + 0.02
+        });
+    }
+}
+
+function addFloatingText(text, x, y, color, size = 20) {
+    floatingTexts.push({
+        text: text,
+        x: x, y: y,
+        color: color,
+        size: size,
+        life: 1.0,
+        dy: -1.5
+    });
+}
+
+// ==============================================================================
+// UI & HUD MANAGEMENT
+// ==============================================================================
+
+function drawMonsterEntity(ctx, eSize, color, tier, visualY, isFacingRight) {
+    let eyeOffsetX = isFacingRight ? eSize*0.15 : -eSize*0.15;
+    
+    ctx.fillStyle = color; ctx.beginPath(); 
+    if (tier >= 4) {
+        ctx.arc(0, visualY - eSize*0.4, eSize*0.45, Math.PI, 0); 
+        ctx.lineTo(eSize*0.45, visualY + eSize*0.1);
+        ctx.lineTo(eSize*0.2, visualY - eSize*0.05);
+        ctx.lineTo(0, visualY + eSize*0.1);
+        ctx.lineTo(-eSize*0.2, visualY - eSize*0.05);
+        ctx.lineTo(-eSize*0.45, visualY + eSize*0.1);
+    } else {
+        ctx.arc(0, visualY - eSize*0.4, eSize*0.45, Math.PI, 0); 
+        ctx.lineTo(eSize*0.45, visualY + eSize*0.1); 
+        ctx.lineTo(-eSize*0.45, visualY + eSize*0.1); 
+    }
+    ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
+
+    if (tier === 1) {
+        ctx.fillStyle = 'white';
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.3, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.3, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'black'; 
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15 + (isFacingRight?1:-1), visualY - eSize*0.3, eSize*0.04, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15 + (isFacingRight?1:-1), visualY - eSize*0.3, eSize*0.04, 0, Math.PI*2); ctx.fill();
+    } else if (tier === 2) {
+        ctx.fillStyle = 'white';
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.3, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.3, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'black'; 
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15 + (isFacingRight?1:-1), visualY - eSize*0.3, eSize*0.04, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15 + (isFacingRight?1:-1), visualY - eSize*0.3, eSize*0.04, 0, Math.PI*2); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'black'; ctx.beginPath();
+        ctx.moveTo(eyeOffsetX - eSize*0.3, visualY - eSize*0.45); ctx.lineTo(eyeOffsetX - eSize*0.05, visualY - eSize*0.35);
+        ctx.moveTo(eyeOffsetX + eSize*0.3, visualY - eSize*0.45); ctx.lineTo(eyeOffsetX + eSize*0.05, visualY - eSize*0.35);
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.moveTo(-eSize*0.1, visualY - eSize*0.8); ctx.lineTo(eSize*0.1, visualY - eSize*0.8); ctx.lineTo(0, visualY - eSize*1.1); ctx.fill();
+        ctx.lineWidth = 1; ctx.stroke();
+    } else if (tier === 3) {
+        ctx.fillStyle = '#334155'; ctx.fillRect(-eSize*0.35, visualY - eSize*0.4, eSize*0.7, eSize*0.25);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-eSize*0.2, visualY - eSize*0.32, eSize*0.4, eSize*0.08);
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); 
+        ctx.moveTo(-eSize*0.45, visualY - eSize*0.2); ctx.lineTo(-eSize*0.7, visualY - eSize*0.3); ctx.lineTo(-eSize*0.45, visualY - eSize*0.4);
+        ctx.moveTo(eSize*0.45, visualY - eSize*0.2); ctx.lineTo(eSize*0.7, visualY - eSize*0.3); ctx.lineTo(eSize*0.45, visualY - eSize*0.4);
+        ctx.fill(); ctx.stroke();
+    } else if (tier === 4) {
+        ctx.fillStyle = 'black'; 
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.25, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.25, eSize*0.08, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.1, visualY - eSize*0.5, eSize*0.05, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.1, visualY - eSize*0.5, eSize*0.05, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.25, eSize*0.03, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.25, eSize*0.03, 0, Math.PI*2); ctx.fill();
+    } else if (tier === 5) {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(-eSize*0.2, visualY - eSize*0.4); ctx.lineTo(-eSize*0.5, visualY - eSize*0.7); ctx.lineTo(-eSize*0.3, visualY - eSize*0.3); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(eSize*0.2, visualY - eSize*0.4); ctx.lineTo(eSize*0.5, visualY - eSize*0.7); ctx.lineTo(eSize*0.3, visualY - eSize*0.3); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; 
+        ctx.beginPath(); ctx.moveTo(-eSize*0.6, visualY - eSize*0.5); ctx.lineTo(-eSize*0.8, visualY - eSize*0.8); ctx.lineTo(0, visualY - eSize*0.6); ctx.lineTo(eSize*0.8, visualY - eSize*0.8); ctx.lineTo(eSize*0.6, visualY - eSize*0.5); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.25, eSize*0.1, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.25, eSize*0.1, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'black'; 
+        ctx.beginPath(); ctx.arc(eyeOffsetX - eSize*0.15, visualY - eSize*0.25, eSize*0.04, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(eyeOffsetX + eSize*0.15, visualY - eSize*0.25, eSize*0.04, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'black';
+        ctx.beginPath(); ctx.arc(0, visualY + eSize*0.05, eSize*0.2, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.beginPath(); ctx.moveTo(-eSize*0.15, visualY + eSize*0.05); ctx.lineTo(-eSize*0.05, visualY+eSize*0.15); ctx.lineTo(0, visualY + eSize*0.05); ctx.lineTo(eSize*0.05, visualY+eSize*0.15); ctx.lineTo(eSize*0.15, visualY + eSize*0.05); ctx.fill();
+    }
+}
+
+function cacheUIElements() {
+    uiElements.hpFill = document.getElementById('ui-hp-fill');
+    uiElements.hpText = document.getElementById('ui-hp-text');
+    uiElements.wepName = document.getElementById('ui-wep-name');
+    uiElements.ammoText = document.getElementById('ui-ammo-text');
+    uiElements.killFill = document.getElementById('ui-kill-fill');
+    uiElements.leftText = document.getElementById('ui-left-text');
+    uiElements.mathTimerBar = document.getElementById('math-timer-bar');
+    uiElements.mCounts = [];
+    for(let i=1; i<=5; i++) uiElements.mCounts[i] = document.getElementById(`m-count-${i}`);
+    uiReady = true;
+}
+
+let lastHUDState = { hp: -1, weapon: -2, ammo: -1, total: -1, reloading: null, mCounts: [-1,-1,-1,-1,-1,-1], kills: -1 };
+
+function updateHTMLHUD() {
+    if (!uiReady) cacheUIElements();
+    if (!uiElements.hpFill) return; 
+
+    if (lastHUDState.hp !== player.hp) {
+        uiElements.hpFill.style.width = (Math.max(0, player.hp) / player.maxHp * 100) + '%';
+        uiElements.hpText.textContent = `HP: ${Math.max(0, player.hp)}`;
+        lastHUDState.hp = player.hp;
+    }
+    
+    if (lastHUDState.kills !== enemiesKilled) {
+        if (uiElements.killFill && TOTAL_MONSTERS > 0) {
+            let percentage = (enemiesKilled / TOTAL_MONSTERS) * 100;
+            uiElements.killFill.style.width = Math.min(100, percentage) + '%';
+            uiElements.leftText.textContent = Math.max(0, TOTAL_MONSTERS - enemiesKilled);
+        }
+        lastHUDState.kills = enemiesKilled;
+    }
+    
+    let ammoChanged = lastHUDState.ammo !== player.currentMagazine || lastHUDState.total !== player.totalAmmo || lastHUDState.reloading !== player.isReloading;
+    let wepChanged = lastHUDState.weapon !== player.weaponLevel;
+
+    if (wepChanged || ammoChanged) {
+        if (player.weaponLevel >= 0) {
+            if (wepChanged) {
+                let currWep = WEAPONS[player.weaponLevel];
+                if (currWep) uiElements.wepName.textContent = `${currWep.name}`;
+            }
+            if (ammoChanged) {
+                if (player.isReloading) uiElements.ammoText.textContent = `換彈中...`;
+                else uiElements.ammoText.textContent = `彈藥: ${player.currentMagazine}/${player.totalAmmo}`;
+            }
+        } else {
+            if (wepChanged) uiElements.wepName.textContent = `尚未裝備`;
+            if (ammoChanged) uiElements.ammoText.textContent = `彈藥: 0/0`;
+        }
+        lastHUDState.weapon = player.weaponLevel; lastHUDState.ammo = player.currentMagazine;
+        lastHUDState.total = player.totalAmmo; lastHUDState.reloading = player.isReloading;
+    }
+
+    for(let i=1; i<=5; i++) {
+        if (uiElements.mCounts[i] && lastHUDState.mCounts[i] !== monstersLeft[i]) {
+            uiElements.mCounts[i].textContent = `x ${Math.max(0, monstersLeft[i])}`;
+            lastHUDState.mCounts[i] = monstersLeft[i];
+        }
+    }
+}
+
+// 高解析度畫布渲染
+function drawHUDIcons() {
+    let pC = document.getElementById('player-icon'); 
+    if(!pC) return;
+    let pCtx = pC.getContext('2d');
+    pCtx.clearRect(0,0,pC.width,pC.height);
+    pCtx.save();
+    pCtx.translate(82.5, 96); pCtx.scale(2.5, 2.5); // 精確置中與縮放
+    pCtx.fillStyle = '#dc2626'; pCtx.beginPath(); pCtx.moveTo(-9, -7); pCtx.lineTo(-15, 15); pCtx.lineTo(15, 15); pCtx.lineTo(9, -7); pCtx.fill();
+    pCtx.fillStyle = '#1d4ed8'; pCtx.fillRect(-9, -11, 18, 22); 
+    pCtx.fillStyle = '#94a3b8'; pCtx.fillRect(-10, -11, 20, 12); 
+    pCtx.fillStyle = '#fcd34d'; pCtx.beginPath(); pCtx.arc(0, -18, 12, 0, Math.PI*2); pCtx.fill();
+    pCtx.fillStyle = '#cbd5e1'; pCtx.beginPath(); pCtx.arc(0, -21, 13, Math.PI, 0); pCtx.fill(); pCtx.fillRect(-13, -21, 26, 4); 
+    pCtx.fillStyle = '#b91c1c'; pCtx.fillRect(-2, -36, 4, 9);
+    pCtx.fillStyle = '#1e293b'; pCtx.beginPath(); pCtx.arc(-4, -17, 2, 0, Math.PI*2); pCtx.fill(); pCtx.beginPath(); pCtx.arc(4, -17, 2, 0, Math.PI*2); pCtx.fill();
+    pCtx.restore();
+
+    let mTypes = [{ tier: 1, color: '#ef4444' }, { tier: 2, color: '#f97316' }, { tier: 3, color: '#eab308' }, { tier: 4, color: '#84cc16' }, { tier: 5, color: '#a855f7' }];
+    for (let i=0; i<5; i++) {
+        let mC = document.getElementById(`m-icon-${i+1}`); 
+        if(!mC) continue;
+        let mCtx = mC.getContext('2d');
+        mCtx.clearRect(0,0,mC.width,mC.height);
+        
+        mCtx.save();
+        mCtx.translate(75, 105); mCtx.scale(5.0, 5.0); 
+        drawMonsterEntity(mCtx, 14, mTypes[i].color, mTypes[i].tier, 0, true);
+        mCtx.restore();
+    }
+}
+setTimeout(drawHUDIcons, 100);
+
+// --- 選單切換邏輯 ---
+window.goToDifficulty = function() {
+    let cls = document.getElementById('login-class').value.trim();
+    let sid = document.getElementById('login-sid').value.trim();
+    
+    if (cls === "" || sid === "") {
+        alert("請填寫班別及學號才能開始遊戲！");
+        return;
+    }
+    
+    document.getElementById('login-selection').style.display = 'none';
+    document.getElementById('diff-selection').style.display = 'flex';
+    initAudio(); 
+}
+
+window.backToLogin = function() {
+    document.getElementById('diff-selection').style.display = 'none';
+    document.getElementById('login-selection').style.display = 'flex';
+}
+
+// --- 排行榜邏輯 ---
+async function fetchLeaderboard() {
+    if (!GAS_LEADERBOARD_URL && Cloud.PROVIDER !== 'supabase') return;
+    try {
+        renderLeaderboard(await Cloud.requestAction('getLeaderboard'));
+    } catch (error) {
+        console.log("LB 獲取失敗", error);
+        const list = document.getElementById('leaderboard-list');
+        if (list && list.textContent.includes("載入排行榜中")) Cloud.setListMessage(list, "載入失敗，可能權限被阻擋");
+    }
+}
+
+setInterval(() => {
+    if (GAS_LEADERBOARD_URL && gameState === 'START_MENU') {
+        fetchLeaderboard();
+    }
+}, 5000);
+
+function renderLeaderboard(data) {
+    const list = document.getElementById('leaderboard-list');
+    const topDisplay = document.getElementById('my-rank-display');
+    Cloud.renderLeaderboard(data, list, topDisplay, { classic: true });
+}
+
+window.submitScore = Cloud.createSingleFlight(async function() {
+    if (scoreSubmitted) return;
+    let clsInput = document.getElementById('login-class');
+    let sidInput = document.getElementById('login-sid');
+
+    let cls = clsInput ? clsInput.value.trim().toUpperCase() : "";
+    let sid = sidInput ? sidInput.value.trim().toUpperCase() : "";
+    
+    if (sid !== "" && cls === "") { 
+        alert("班別為必填項目！"); 
+        return; 
+    }
+    if (!GAS_LEADERBOARD_URL && Cloud.PROVIDER !== 'supabase') return;
+
+    const now = new Date();
+    let mult = { '1': 1, '2': 1.2, '3': 1.4, '4': 1.6, '5': 1.8 }[currentDifficulty] || 1;
+    const score = Math.round(enemiesKilled * mult);
+    const submission = Cloud.normalizeSubmission({ cls, sid, score, difficulty: currentDifficulty });
+    scoreSubmitted = true;
+    document.getElementById('submit-form').style.display = 'none';
+    Cloud.setListMessage(document.getElementById('leaderboard-list'), "上傳中並配對資料...");
+
+    let playerName = submission.sid;
+    
+    try {
+        const response = await Cloud.requestAction('addScore', { params: {
+            date: now.toLocaleDateString('zh-HK'),
+            time: now.toLocaleTimeString('zh-HK'),
+            diff: `程度 ${submission.difficulty}`,
+            cls: submission.cls,
+            sid: submission.sid,
+            score: submission.score,
+            t: now.getTime()
+        }});
+        if (response.name) playerName = response.name;
+    } catch(error) {
+        console.log("上傳或配對延遲", error);
+    }
+
+    let leaderboardData = [];
+    try {
+        leaderboardData = await Cloud.requestAction('getLeaderboard');
+    } catch(error) {
+        console.log("讀取最新排行榜失敗", error);
+    }
+    renderLeaderboard(Cloud.mergeSubmittedScore(leaderboardData, submission, playerName));
+});
+
+window.startGame = function(level) {
+    initAudio(); 
+    currentDifficulty = level;
+    let menu = document.getElementById('start-menu');
+    if (menu) menu.style.display = 'none';
+    resetGame();
+}
+
+window.returnToMenu = function() {
+    let form = document.getElementById('submit-form');
+    if (form) form.style.display = 'none';
+    let menu = document.getElementById('start-menu');
+    if (menu) menu.style.display = 'flex';
+    gameState = 'START_MENU';
+    scoreSubmitted = false;
+    
+    document.getElementById('diff-selection').style.display = 'none';
+    document.getElementById('login-selection').style.display = 'flex';
+    
+    let clsInput = document.getElementById('login-class');
+    let sidInput = document.getElementById('login-sid');
+    if (clsInput) clsInput.value = '';
+    if (sidInput) sidInput.value = '';
+}
+
+function formatInput(questionStr, ans) {
+    return {
+        isInput: true,
+        answer: ans,
+        question: `<div style="font-size:16px;color:#cbd5e1;margin-bottom:10px;">請計算以下結果：</div><div style="font-size:28px;font-weight:bold;">\\( \\displaystyle ${questionStr} = ? \\)</div>`
+    };
+}
+
+function generateFallbackInput() {
+    let wl = Math.max(0, player.weaponLevel);
+    let num1 = getRandomInt(11, 20 + wl * 2); 
+    let num2 = getRandomInt(2, 9);
+    let ans = num1 * num2;
+    return formatInput(`${num1} \\times ${num2}`, ans);
+}
+
+function generateLevel1Question() {
+    let wl = Math.max(0, player.weaponLevel);
+    let min = 1 + wl * 2;
+    let max = 30 + wl * 5;
+    let A = getRandomInt(min, max);
+    let B = getRandomInt(min, max);
+    let isAdd = Math.random() > 0.5;
+    if (!isAdd && A < B) { let temp = A; A = B; B = temp; } 
+    let ans = isAdd ? A + B : A - B;
+    let op = isAdd ? '+' : '-';
+    return formatInput(`${A} ${op} ${B}`, ans);
+}
+
+function generateLevel2Question() {
+    let wl = Math.max(0, player.weaponLevel);
+    let maxV = Math.floor(3 + wl * 1.5);
+    if (maxV < 3) maxV = 3;
+    let patterns = [
+        () => { let b=getRandomInt(2,maxV), c=getRandomInt(2,maxV), a=getRandomInt(1,maxV*2); return {q: `${a} + ${b} \\times ${c}`, a: a+b*c}; },
+        () => { let b=getRandomInt(2,maxV), c=getRandomInt(2,maxV), a=getRandomInt(b*c+1, b*c+20); return {q: `${a} - ${b} \\times ${c}`, a: a-b*c}; },
+        () => { let a=getRandomInt(2,maxV), b=getRandomInt(2,maxV), c=getRandomInt(1,maxV*2); return {q: `${a} \\times ${b} + ${c}`, a: a*b+c}; },
+        () => { let a=getRandomInt(2,maxV), b=getRandomInt(2,maxV), c=getRandomInt(1,a*b-1); return {q: `${a} \\times ${b} - ${c}`, a: a*b-c}; },
+        () => { let c=getRandomInt(2,10), b=c*getRandomInt(2,maxV), a=getRandomInt(1,maxV*2); return {q: `${a} + ${b} \\div ${c}`, a: a+b/c}; },
+        () => { let c=getRandomInt(2,10), b=c*getRandomInt(2,maxV), a=getRandomInt(b/c+1, b/c+20); return {q: `${a} - ${b} \\div ${c}`, a: a-b/c}; },
+        () => { let b=getRandomInt(2,10), a=b*getRandomInt(2,maxV), c=getRandomInt(1,maxV*2); return {q: `${a} \\div ${b} + ${c}`, a: a/b+c}; },
+        () => { let b=getRandomInt(2,10), a=b*getRandomInt(2,maxV), c=getRandomInt(1,a/b-1); return {q: `${a} \\div ${b} - ${c}`, a: a/b-c}; }
+    ];
+    let p = patterns[getRandomInt(0, patterns.length)]();
+    return formatInput(p.q, p.a);
+}
+
+function triggerMath(type) {
+    currentMathType = type;
+    gameState = 'MATH_TIME';
+    isShooting = false; leftJoy.active = false;
+    
+    let sSfx = document.getElementById('shootSfx'); 
+    if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+    
+    let headerEl = document.getElementById('math-header');
+    let containerEl = document.getElementById('math-container');
+    
+    if (headerEl && containerEl) {
+        if (type === 'UPGRADE') {
+            headerEl.textContent = '⚡ 武器進化程序 ⚡'; headerEl.style.color = '#eab308';
+            containerEl.style.borderColor = '#eab308';
+        } else {
+            headerEl.textContent = '🔵 彈藥補給程序 🔵'; headerEl.style.color = '#38bdf8';
+            containerEl.style.borderColor = '#38bdf8';
+        }
+    }
+
+    let qData;
+    let diffStr = currentDifficulty; 
+
+    try {
+        if (diffStr === '1') {
+            qData = generateLevel1Question();
+        } else if (diffStr === '2') {
+            qData = generateLevel2Question();
+        } else if (diffStr === '3') {
+            if (questionsSolved < 3) {
+                qData = generateLevel1Question();
+            } else if (typeof generateIndicesQuestions === 'function') {
+                qData = generateIndicesQuestions(1, 1)[0];
+            } else {
+                qData = generateFallbackInput();
+            }
+        } else if (diffStr === '4' || diffStr === '5') {
+            let level = diffStr === '4' ? 1 : 2;
+            let topics = ['rounding', 'expansion', 'factorization', 'indices'];
+            let t = topics[getRandomInt(0, topics.length)];
+            
+            if (t === 'rounding' && typeof generateRoundingQuestions === 'function') qData = generateRoundingQuestions(1, level)[0];
+            else if (t === 'expansion' && typeof generateExpansionQuestions === 'function') qData = generateExpansionQuestions(1, level)[0];
+            else if (t === 'factorization' && typeof generateFactorizationQuestions === 'function') qData = generateFactorizationQuestions(1, level)[0];
+            else if (t === 'indices' && typeof generateIndicesQuestions === 'function') qData = generateIndicesQuestions(1, level)[0];
+            else qData = generateFallbackInput();
+        } else {
+            qData = generateFallbackInput();
+        }
+    } catch(e) { 
+        console.error("警告：外部進階題庫讀取失敗 (難度 " + diffStr + ")，已自動切換至後備輸入題。請檢查 JS 檔案。", e); 
+        qData = generateFallbackInput(); 
+    }
+    
+    if (!qData) qData = generateFallbackInput();
+
+    let contentEl = document.getElementById('math-question-content');
+    if (contentEl) contentEl.innerHTML = qData.question;
+    
+    const optsContainer = document.getElementById('math-options-container');
+    if (optsContainer) {
+        optsContainer.innerHTML = '';
+        
+        if (qData.isInput) {
+            optsContainer.style.display = 'flex';
+            optsContainer.style.flexDirection = 'column';
+            optsContainer.style.alignItems = 'center';
+            optsContainer.style.gap = '10px';
+
+            let currentInputValue = "";
+
+            let inputDisplay = document.createElement('div');
+            inputDisplay.id = 'math-num-display';
+            inputDisplay.style = "font-size: 32px; padding: 10px; width: 240px; min-height: 45px; text-align: center; border-radius: 8px; border: 2px solid #94a3b8; background: #334155; color: #fbbf24; font-weight: bold; display: flex; justify-content: center; align-items: center; letter-spacing: 2px;";
+            inputDisplay.textContent = "";
+
+            let numpad = document.createElement('div');
+            numpad.style = "display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 260px; margin-top: 5px;";
+
+            const buttons = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '-', '0', '⌫'];
+
+            const updateDisplay = () => {
+                inputDisplay.textContent = currentInputValue;
+            };
+
+            buttons.forEach(btnText => {
+                let btn = document.createElement('button');
+                btn.textContent = btnText;
+                btn.style = "background: #475569; color: white; border: 2px solid #64748b; padding: 12px; font-size: 24px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s;";
+                btn.onmouseover = () => btn.style.background = '#64748b';
+                btn.onmouseout = () => btn.style.background = '#475569';
+                btn.onclick = () => {
+                    if (gameState !== 'MATH_TIME') return;
+                    if (btnText === '⌫') {
+                        currentInputValue = currentInputValue.slice(0, -1);
+                    } else if (btnText === '-') {
+                        if (currentInputValue.startsWith('-')) {
+                            currentInputValue = currentInputValue.substring(1);
+                        } else {
+                            currentInputValue = '-' + currentInputValue;
+                        }
+                    } else {
+                        if (currentInputValue.length < 8) currentInputValue += btnText;
+                    }
+                    updateDisplay();
+                };
+                numpad.appendChild(btn);
+            });
+
+            let submitBtn = document.createElement('button');
+            submitBtn.textContent = '確定';
+            submitBtn.style = "background: #3b82f6; color: white; border: 2px solid #94a3b8; padding: 12px 40px; font-size: 24px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; width: 260px; margin-top: 5px;";
+            submitBtn.onmouseover = () => submitBtn.style.background = '#2563eb';
+            submitBtn.onmouseout = () => submitBtn.style.background = '#3b82f6';
+            submitBtn.onclick = () => {
+                if (gameState !== 'MATH_TIME') return;
+                gameState = 'MATH_ANSWERED'; 
+                submitBtn.disabled = true;
+
+                let userVal = parseFloat(currentInputValue);
+                let correctAns = parseFloat(qData.answer);
+                let isCorrect = (!isNaN(userVal) && userVal === correctAns);
+
+                if (isCorrect) {
+                    inputDisplay.style.color = '#4ade80';
+                    inputDisplay.style.borderColor = '#4ade80';
+                    inputDisplay.style.backgroundColor = 'rgba(74, 222, 128, 0.1)';
+                } else {
+                    inputDisplay.style.color = '#ef4444';
+                    inputDisplay.style.borderColor = '#ef4444';
+                    inputDisplay.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                    inputDisplay.innerHTML = `<span style="text-decoration: line-through; margin-right: 15px;">${isNaN(userVal) ? '?' : userVal}</span> <span style="color:#4ade80">${correctAns}</span>`;
+                }
+
+                setTimeout(() => {
+                    window.submitMCQ(isCorrect);
+                }, 1200);
+            };
+
+            if (window.mathKeydownHandler) {
+                window.removeEventListener('keydown', window.mathKeydownHandler);
+            }
+            window.mathKeydownHandler = function(e) {
+                if (gameState !== 'MATH_TIME') return;
+                if (e.key >= '0' && e.key <= '9') {
+                    if (currentInputValue.length < 8) currentInputValue += e.key;
+                    updateDisplay();
+                } else if (e.key === 'Backspace') {
+                    currentInputValue = currentInputValue.slice(0, -1);
+                    updateDisplay();
+                } else if (e.key === '-') {
+                    if (currentInputValue.startsWith('-')) currentInputValue = currentInputValue.substring(1);
+                    else currentInputValue = '-' + currentInputValue;
+                    updateDisplay();
+                } else if (e.key === 'Enter') {
+                    submitBtn.click();
+                }
+            };
+            window.addEventListener('keydown', window.mathKeydownHandler);
+
+            optsContainer.appendChild(inputDisplay);
+            optsContainer.appendChild(numpad);
+            optsContainer.appendChild(submitBtn);
+
+        } else {
+            optsContainer.style.display = 'grid'; 
+            let optionElements = [];
+            qData.options.forEach(opt => {
+                let btn = document.createElement('div');
+                btn.className = 'mcq-btn';
+                btn.innerHTML = `<span class="mcq-label" style="color:inherit;">${opt.id}.</span> <span>${opt.text}</span>`;
+                optionElements.push({btn: btn, isCorrect: opt.isCorrect});
+                
+                btn.onclick = () => {
+                    if (gameState !== 'MATH_TIME') return;
+                    gameState = 'MATH_ANSWERED'; 
+                    
+                    if (opt.isCorrect) {
+                        btn.style.backgroundColor = 'rgba(74, 222, 128, 0.2)';
+                        btn.style.borderColor = '#4ade80';
+                        btn.style.color = '#4ade80';
+                    } else {
+                        btn.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+                        btn.style.borderColor = '#ef4444';
+                        btn.style.color = '#ef4444';
+                        
+                        let correctItem = optionElements.find(item => item.isCorrect);
+                        if (correctItem) {
+                            correctItem.btn.style.backgroundColor = 'rgba(74, 222, 128, 0.2)';
+                            correctItem.btn.style.borderColor = '#4ade80';
+                            correctItem.btn.style.color = '#4ade80';
+                        }
+                    }
+
+                    setTimeout(() => {
+                        window.submitMCQ(opt.isCorrect);
+                    }, 1200);
+                };
+                optsContainer.appendChild(btn);
+            });
+        }
+    }
+
+    let overlay = document.getElementById('math-overlay');
+    if (overlay) {
+        if (typeof MathJax !== 'undefined') MathJax.typesetPromise([overlay]).catch(e => console.log(e));
+        overlay.style.display = 'flex';
+    }
+    
+    mathTimer = 600; 
+}
+
+window.submitMCQ = function(isCorrect) {
+    if (isCorrect) {
+        questionsSolved++;
+        if (currentMathType === 'UPGRADE') {
+            if (player.weaponLevel === -1) {
+                player.weaponLevel = 0; player.speed = WEAPONS[0].playerSpeed;
+                player.currentMagazine = WEAPONS[0].magCapacity || 30; player.totalAmmo += WEAPONS[0].reloadAmmo || 30;
+                addFloatingText(`解鎖: ${WEAPONS[0].name}!`, logicalWidth/2, logicalHeight/4, '#fbbf24', 35);
+            } else if (player.weaponLevel < WEAPONS.length - 1) {
+                player.weaponLevel++; player.speed = WEAPONS[player.weaponLevel].playerSpeed;
+                let ammoToAdd = WEAPONS[player.weaponLevel].reloadAmmo || 30; player.totalAmmo += ammoToAdd;
+                addFloatingText(`解鎖: ${WEAPONS[player.weaponLevel].name}!`, logicalWidth/2, logicalHeight/4, '#fbbf24', 35);
+                addFloatingText(`+${ammoToAdd} 總彈藥`, logicalWidth/2, logicalHeight/4 + 40, '#000000', 25);
+            } else {
+                let ammoToAdd = WEAPONS[player.weaponLevel].reloadAmmo || 30; player.totalAmmo += ammoToAdd;
+                addFloatingText(`等級上限！ +${ammoToAdd} 總彈藥`, logicalWidth/2, logicalHeight/4, '#fbbf24', 35);
+            }
+            player.hp = Math.min(player.maxHp, player.hp + 50); 
+            createParticles(player.x, player.y, '#4ade80', 60, 10); 
+        } else if (currentMathType === 'AMMO') {
+            let ammoToAdd = (player.weaponLevel >= 0 && WEAPONS[player.weaponLevel].ammoBoxRefill) ? WEAPONS[player.weaponLevel].ammoBoxRefill : 30;
+            player.totalAmmo += ammoToAdd;
+            addFloatingText(`+${ammoToAdd} 總彈藥`, logicalWidth/2, logicalHeight/4 + 40, '#38bdf8', 25);
+            createParticles(player.x, player.y, '#38bdf8', 50, 10); 
+        }
+        closeMathOverlay(true);
+    } else {
+        addFloatingText("❌ 答錯了！寶箱損毀", player.x, player.y - 40, '#ef4444');
+        closeMathOverlay(false);
+    }
+}
+
+function closeMathOverlay(success) {
+    if (window.mathKeydownHandler) {
+        window.removeEventListener('keydown', window.mathKeydownHandler);
+        window.mathKeydownHandler = null;
+    }
+    let overlay = document.getElementById('math-overlay');
+    if (overlay) overlay.style.display = 'none';
+    shakeTime = success ? 0 : 15;
+    
+    gameState = 'PLAYING'; 
+    monsterFreezeTimer = 60; 
+    
+    isShooting = false; leftJoy.active = false; 
+    
+    let sSfx = document.getElementById('shootSfx'); if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+}
+
+// ==============================================================================
+// INPUT HANDLING
+// ==============================================================================
+
+canvas.addEventListener('touchstart', handleTouchStart, {passive: false});
+canvas.addEventListener('touchmove', handleTouchMove, {passive: false});
+canvas.addEventListener('touchend', handleTouchEnd, {passive: false});
+canvas.addEventListener('touchcancel', handleTouchEnd, {passive: false});
+
+function handleTouchStart(e) {
+    if(e.target !== canvas) return; 
+    e.preventDefault(); initAudio();
+    const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) {
+        let t = touches[i]; 
+        let pos = getLogicalPos(t.clientX, t.clientY);
+        let tx = pos.x; 
+        let ty = pos.y;
+        
+        if (gameState === 'GAME_OVER' || gameState === 'VICTORY') { 
+            if (scoreSubmitted || (document.getElementById('submit-form') && document.getElementById('submit-form').style.display === 'none')) window.returnToMenu(); 
+            return; 
+        }
+        if (gameState === 'PLAYING') {
+            if (!leftJoy.active) {
+                leftJoy.active = true; leftJoy.id = t.identifier; 
+                leftJoyBase = { x: tx, y: ty };
+                leftJoy.stick = { x: tx, y: ty };
+                leftJoy.dir = { x: 0, y: 0 };
+            }
+        }
+    }
+}
+
+function handleTouchMove(e) {
+    e.preventDefault(); const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) {
+        let t = touches[i]; 
+        let pos = getLogicalPos(t.clientX, t.clientY);
+        let tx = pos.x; 
+        let ty = pos.y;
+        
+        if (leftJoy.active && t.identifier === leftJoy.id) {
+            let dx = tx - leftJoyBase.x; 
+            let dy = ty - leftJoyBase.y; 
+            let dist = Math.sqrt(dx*dx + dy*dy);
+            let angle = Math.atan2(dy, dx) || 0;
+            
+            if (dist > joyRadius) {
+                leftJoy.stick.x = leftJoyBase.x + Math.cos(angle) * joyRadius; 
+                leftJoy.stick.y = leftJoyBase.y + Math.sin(angle) * joyRadius; 
+                leftJoy.dir.x = Math.cos(angle); leftJoy.dir.y = Math.sin(angle);
+            } else {
+                leftJoy.stick.x = tx; leftJoy.stick.y = ty; 
+                leftJoy.dir.x = dist > 0 ? dx / joyRadius : 0; leftJoy.dir.y = dist > 0 ? dy / joyRadius : 0;
+            }
+        }
+    }
+}
+
+function handleTouchEnd(e) {
+    e.preventDefault(); const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) {
+        let t = touches[i];
+        if (leftJoy.active && t.identifier === leftJoy.id) { leftJoy.active = false; leftJoy.dir = {x:0, y:0}; }
+    }
+}
+
+window.addEventListener('mousemove', (e) => { 
+    let pos = getLogicalPos(e.clientX, e.clientY);
+    mouseX = pos.x; 
+    mouseY = pos.y; 
+});
+window.addEventListener('mousedown', (e) => {
+    if(e.target !== canvas) return;
+    initAudio();
+    if (gameState === 'GAME_OVER' || gameState === 'VICTORY') {
+        if (scoreSubmitted || (document.getElementById('submit-form') && document.getElementById('submit-form').style.display === 'none')) window.returnToMenu(); 
+    } else if (gameState === 'PLAYING') {
+        isShooting = true;
+    }
+});
+window.addEventListener('mouseup', () => { 
+    isShooting = false; 
+});
+
+window.addEventListener('keydown', (e) => {
+    initAudio();
+    let key = e.key.toLowerCase(); 
+    if (keys.hasOwnProperty(key)) keys[key] = true; 
+    
+    if (gameState === 'GAME_OVER' || gameState === 'VICTORY') { 
+        if (e.key === 'Enter') { if (scoreSubmitted || (document.getElementById('submit-form') && document.getElementById('submit-form').style.display === 'none')) window.returnToMenu(); }
+    }
+});
+window.addEventListener('keyup', (e) => { 
+    let key = e.key.toLowerCase(); 
+    if (keys.hasOwnProperty(key)) keys[key] = false; 
+});
+
+
+// ==============================================================================
+// CORE ENGINE LOGIC
+// ==============================================================================
+
+function initMonsterQueue() {
+    monsterQueue = []; TOTAL_MONSTERS = 0; monstersLeft = [0, 0, 0, 0, 0, 0];
+    for (let m of MONSTER_BASE) {
+        for(let i=0; i<m.count; i++) monsterQueue.push({...m});
+        TOTAL_MONSTERS += m.count; monstersLeft[m.tier] += m.count; 
+    }
+}
+
+function fireBullet(angle, weapon, customSpeed) {
+    bullets.push({
+        x: player.x + Math.cos(player.angle || 0) * 30, y: player.y + Math.sin(player.angle || 0) * 30, 
+        vx: Math.cos(angle || 0) * customSpeed, vy: Math.sin(angle || 0) * customSpeed,
+        radius: weapon.size || 4, color: weapon.color, glow: weapon.glow, damage: weapon.damage, penetrate: weapon.penetrate, hitEnemies: []
+    });
+}
+
+function spawnLootBox() {
+    lootBoxes.push({
+        x: Math.random() * (logicalWidth - UI_BOUND - 100) + UI_BOUND + 50, y: Math.random() * (logicalHeight - 200) + 100,
+        size: 35, pulse: 0, spawnTime: globalTime 
+    });
+    addFloatingText("武器升級箱降落！", logicalWidth/2, 150, '#eab308', 30);
+}
+
+function spawnAmmoBox() {
+    if (ammoBoxes.length < 3) {
+        ammoBoxes.push({
+            x: Math.random() * (logicalWidth - UI_BOUND - 100) + UI_BOUND + 50, y: Math.random() * (logicalHeight - 200) + 100,
+            size: 28, pulse: 0, spawnTime: globalTime 
+        });
+        addFloatingText("彈藥補給包降落！", logicalWidth/2, 120, '#38bdf8', 26);
+    }
+}
+
+function spawnEnemy() {
+    if (gameState !== 'PLAYING' || monsterQueue.length === 0) return;
+    let mData = monsterQueue.shift(); totalMonstersSpawned++;
+    
+    let x = Math.random() < 0.5 ? UI_BOUND + 10 : logicalWidth + 50;
+    let y = Math.random() * logicalHeight;
+
+    enemies.push({ 
+        x: x, y: y, size: mData.size, color: mData.color, speed: mData.speed, 
+        hp: mData.hp, maxHp: mData.hp, tier: mData.tier, name: mData.name, bobPhase: Math.random() * Math.PI * 2 
+    });
+    
+    if (mData.tier === 5) {
+        bossAlarmTimer = 120;
+        addFloatingText("⚠️ 萬血首領來襲！ ⚠️", logicalWidth/2, 100, '#ef4444', 50);
+    }
+}
+
+function triggerGameOver(isVictory) {
+    gameState = isVictory ? 'VICTORY' : 'GAME_OVER';
+    let form = document.getElementById('submit-form');
+    if (form) form.style.display = 'flex';
+    scoreSubmitted = false;
+}
+
+function resetGame() {
+    player.weaponLevel = -1;
+    player.hp = player.maxHp; 
+    player.speed = basePlayerSpeed; 
+    player.currentMagazine = 0; 
+    player.totalAmmo = 0; 
+    player.isReloading = false; player.reloadTimer = 0;
+    player.angle = 0;
+    
+    enemiesKilled = 0; totalMonstersSpawned = 0; questionsSolved = 0;
+    monsterFreezeTimer = 0; 
+    player.x = UI_BOUND + (logicalWidth - UI_BOUND)/2; player.y = logicalHeight / 2;
+    bullets = []; enemies = []; lootBoxes = []; ammoBoxes = []; particles = []; floatingTexts = [];
+    isShooting = false; keys.w = keys.a = keys.s = keys.d = false;
+    leftJoy.active = false;
+    player.lastFireTime = 0; globalTime = 0; bossAlarmTimer = 0; currentWave = 1;
+    
+    let form = document.getElementById('submit-form');
+    if (form) form.style.display = 'none';
+    
+    initMonsterQueue(); fetchLeaderboard();
+    gameState = 'PLAYING';
+    
+    lastHUDState.kills = -1;
+    
+    spawnLootBox();
+}
+
+function checkCollision(obj1, obj2, dist) {
+    let dx = obj1.x - obj2.x; let dy = obj1.y - obj2.y; return Math.sqrt(dx*dx + dy*dy) <= dist;
+}
+
+function startReload() {
+    if (player.weaponLevel === -1) return;
+    let cap = WEAPONS[player.weaponLevel].magCapacity || 30;
+    if (player.totalAmmo > 0 && player.currentMagazine < cap && !player.isReloading) {
+        player.isReloading = true;
+        player.reloadTimer = 30; 
+        let rSfx = document.getElementById('reloadSfx');
+        if (rSfx) { rSfx.currentTime = 0; rSfx.play().catch(e=>{}); }
+    }
+}
+
+function update() {
+    globalTime++;
+    updateHTMLHUD();
+
+    if (gameState === 'START_MENU') return;
+
+    if (gameState === 'MATH_TIME' || gameState === 'MATH_ANSWERED') {
+        for (let i = 0; i < lootBoxes.length; i++) lootBoxes[i].spawnTime++;
+        for (let i = 0; i < ammoBoxes.length; i++) ammoBoxes[i].spawnTime++;
+
+        if (gameState === 'MATH_TIME') {
+            mathTimer--;
+            let pct = Math.max(0, (mathTimer / 600) * 100);
+            if (uiElements.mathTimerBar) {
+                uiElements.mathTimerBar.style.width = pct + '%';
+                uiElements.mathTimerBar.style.backgroundColor = mathTimer < 180 ? '#ef4444' : '#4ade80';
+            }
+            if (mathTimer <= 0) {
+                gameState = 'MATH_ANSWERED'; 
+                closeMathOverlay(false);
+                addFloatingText("⏳ 時間到！寶箱已損毀。", player.x, player.y - 40, '#ef4444');
+            }
+        }
+    }
+
+    if (player.recoilOffset > 0) player.recoilOffset *= 0.8; 
+    if (bossAlarmTimer > 0) bossAlarmTimer--;
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].x += particles[i].vx; particles[i].y += particles[i].vy;
+        particles[i].life -= particles[i].decay;
+        if (particles[i].life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        floatingTexts[i].y += floatingTexts[i].dy; floatingTexts[i].life -= 0.02;
+        if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (gameState !== 'PLAYING') return;
+
+    if (monsterFreezeTimer > 0) monsterFreezeTimer--;
+
+    if (player.isReloading && player.weaponLevel >= 0) {
+        player.reloadTimer--;
+        if (player.reloadTimer <= 0) {
+            let cap = WEAPONS[player.weaponLevel].magCapacity || 30;
+            let bulletsNeeded = cap - player.currentMagazine;
+            let bulletsToReload = Math.min(bulletsNeeded, player.totalAmmo);
+            player.currentMagazine += bulletsToReload;
+            player.totalAmmo -= bulletsToReload;
+            player.isReloading = false;
+        }
+    }
+
+    if (player.weaponLevel >= 0 && globalTime % ammoBoxSpawnInterval === 0) spawnAmmoBox(); 
+    if (globalTime % lootBoxSpawnInterval === 0) spawnLootBox(); 
+    
+    if (monsterQueue.length > 0) { 
+        if (enemies.length < 4 || globalTime % 180 === 0) spawnEnemy(); 
+    }
+
+    let dx = 0, dy = 0; let safeSpeed = player.speed || 4; 
+    if (leftJoy.active) { dx = leftJoy.dir.x * safeSpeed; dy = leftJoy.dir.y * safeSpeed; } 
+    else {
+        if (keys.w) dy -= safeSpeed; if (keys.s) dy += safeSpeed;
+        if (keys.a) dx -= safeSpeed; if (keys.d) dx += safeSpeed;
+    }
+    
+    player.isMoving = (dx !== 0 || dy !== 0);
+    if (dx !== 0 && dy !== 0 && !leftJoy.active) { 
+        let len = Math.sqrt(dx*dx + dy*dy); dx = (dx / len) * safeSpeed; dy = (dy / len) * safeSpeed; 
+    }
+    
+    if (!isNaN(dx) && !isNaN(dy)) { player.x += dx; player.y += dy; }
+    player.x = Math.max(UI_BOUND + player.radius, Math.min(logicalWidth - player.radius, player.x));
+    player.y = Math.max(player.radius, Math.min(logicalHeight - player.radius, player.y));
+
+    if (!('ontouchstart' in window) || !leftJoy.active) { 
+        player.angle = Math.atan2(mouseY - player.y, mouseX - player.x) || 0;
+    }
+
+    if (isShooting) {
+        if (player.weaponLevel === -1) {
+            if (globalTime - player.lastFireTime >= 30) {
+                addFloatingText("請先拾取升級箱獲取武器！", player.x, player.y - 40, '#ef4444');
+                let emptySfx = document.getElementById('emptyAmmoSfx'); 
+                if (emptySfx) { emptySfx.currentTime = 0; emptySfx.play().catch(e=>{}); }
+                player.lastFireTime = globalTime;
+            }
+            let sSfx = document.getElementById('shootSfx'); if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+        } else {
+            const weapon = WEAPONS[player.weaponLevel];
+            if (globalTime - player.lastFireTime >= weapon.fireRate) {
+                if (player.currentMagazine > 0 && !player.isReloading) {
+                    let sSfx = document.getElementById('shootSfx');
+                    if (sSfx) { sSfx.currentTime = 0; sSfx.play().catch(e=>{}); }
+
+                    player.currentMagazine--; 
+                    for(let k=0; k<weapon.bullets; k++) {
+                        let speedOffset = weapon.speed - (k * 2.5); 
+                        if (speedOffset < 8) speedOffset = 8;
+                        let angleOffset = (player.angle || 0) + (Math.random() - 0.5) * 0.05; 
+                        fireBullet(angleOffset, weapon, speedOffset);
+                    }
+                    createParticles(player.x + Math.cos(player.angle || 0)*30, player.y + Math.sin(player.angle || 0)*30, weapon.color, weapon.level*2, weapon.level*1.5);
+                    shakeTime = Math.max(shakeTime, 2);
+                    player.recoilOffset = weapon.recoil; player.lastFireTime = globalTime;
+                } else if (player.currentMagazine <= 0 && player.totalAmmo > 0 && !player.isReloading) {
+                    startReload(); 
+                    let sSfx = document.getElementById('shootSfx'); if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+                } else if (player.currentMagazine <= 0 && player.totalAmmo <= 0 && !player.isReloading) {
+                    if (globalTime - player.lastFireTime >= 30) {
+                        addFloatingText("彈藥耗盡！尋找補給箱！", player.x, player.y - 40, '#ef4444');
+                        let emptySfx = document.getElementById('emptyAmmoSfx'); if (emptySfx) { emptySfx.currentTime = 0; emptySfx.play().catch(e=>{}); }
+                        player.lastFireTime = globalTime;
+                    }
+                    let sSfx = document.getElementById('shootSfx'); if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+                }
+            }
+        }
+    } else {
+        let sSfx = document.getElementById('shootSfx'); if (sSfx && !sSfx.paused) { sSfx.pause(); sSfx.currentTime = 0; }
+    }
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        let b = bullets[i]; b.x += b.vx; b.y += b.vy;
+        if (Math.random() < 0.3) createParticles(b.x, b.y, b.color, 1, 1);
+        if (b.x < 0 || b.x > logicalWidth || b.y < 0 || b.y > logicalHeight) bullets.splice(i, 1);
+    }
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        let enemy = enemies[i];
+        
+        if (monsterFreezeTimer <= 0) {
+            let angleToPlayer = Math.atan2(player.y - enemy.y, player.x - enemy.x) || 0;
+            enemy.angle = angleToPlayer;
+            enemy.x += Math.cos(angleToPlayer) * enemy.speed; 
+            enemy.y += Math.sin(angleToPlayer) * enemy.speed;
+        }
+
+        if (checkCollision(player, enemy, player.radius + enemy.size/2)) {
+            let dmg = 10 + (enemy.tier * 5); 
+            player.hp -= dmg; shakeTime = 15;
+            createParticles(player.x, player.y, '#ef4444', 30, 8); 
+            addFloatingText(`-${dmg}`, player.x, player.y - 50, '#ef4444', 24);
+            
+            let repelAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x) || 0;
+            enemy.x -= Math.cos(repelAngle) * 40; enemy.y -= Math.sin(repelAngle) * 40;
+            
+            if (player.hp <= 0) { createParticles(player.x, player.y, '#ef4444', 100, 15); triggerGameOver(false); }
+            continue;
+        }
+
+        for (let j = bullets.length - 1; j >= 0; j--) {
+            let b = bullets[j];
+            if (b.penetrate && b.hitEnemies.includes(enemy)) continue;
+
+            if (checkCollision(enemy, b, enemy.size/2 + b.radius)) {
+                enemy.hp -= b.damage; 
+                createParticles(enemy.x, enemy.y, b.color, 6, 5); 
+                if (b.penetrate) b.hitEnemies.push(enemy); else bullets.splice(j, 1); 
+
+                if (enemy.hp <= 0) {
+                    createParticles(enemy.x, enemy.y, enemy.color, enemy.tier === 5 ? 100 : 40, 8); 
+                    monstersLeft[enemy.tier]--; 
+                    enemies.splice(i, 1); enemiesKilled++;
+                    if (enemiesKilled >= TOTAL_MONSTERS) triggerGameOver(true);
+                    break; 
+                }
+            }
+        }
+    }
+
+    for (let i = lootBoxes.length - 1; i >= 0; i--) {
+        if (globalTime - lootBoxes[i].spawnTime > 600) { createParticles(lootBoxes[i].x, lootBoxes[i].y, '#94a3b8', 25, 5); lootBoxes.splice(i, 1); continue; }
+        lootBoxes[i].pulse += 0.1;
+        if (checkCollision(player, lootBoxes[i], player.radius + lootBoxes[i].size/2)) {
+            createParticles(lootBoxes[i].x, lootBoxes[i].y, '#eab308', 40, 8);
+            lootBoxes.splice(i, 1); triggerMath('UPGRADE'); 
+            break;
+        }
+    }
+
+    for (let i = ammoBoxes.length - 1; i >= 0; i--) {
+        if (globalTime - ammoBoxes[i].spawnTime > 600) { createParticles(ammoBoxes[i].x, ammoBoxes[i].y, '#94a3b8', 25, 5); ammoBoxes.splice(i, 1); continue; }
+        ammoBoxes[i].pulse += 0.1;
+        if (checkCollision(player, ammoBoxes[i], player.radius + ammoBoxes[i].size/2)) {
+            createParticles(ammoBoxes[i].x, ammoBoxes[i].y, '#38bdf8', 40, 8);
+            ammoBoxes.splice(i, 1); triggerMath('AMMO'); 
+            break;
+        }
+    }
+}
+
+// 🚀 畫布效能極限優化：採用設備像素密度進行高清渲染
+function draw() {
+    if (gameState === 'START_MENU') {
+        ctx.fillStyle = '#0f172a'; 
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+        return;
+    }
+
+    ctx.save();
+    
+    ctx.fillStyle = '#d2b48c'; 
+    ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+    
+    if (shakeTime > 0) {
+        let mag = (shakeTime / 10) * 8; 
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag); shakeTime--;
+    }
+
+    ctx.strokeStyle = 'rgba(139, 69, 19, 0.15)'; ctx.lineWidth = 2;
+    for(let i=0; i<logicalWidth; i+=80) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, logicalHeight); ctx.stroke(); }
+    for(let i=0; i<logicalHeight; i+=80) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(logicalWidth, i); ctx.stroke(); }
+
+    if (bossAlarmTimer > 0) {
+        let alpha = Math.abs(Math.sin(bossAlarmTimer * 0.1)) * 0.4;
+        ctx.fillStyle = `rgba(220, 38, 38, ${alpha})`;
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+    }
+
+    let drawables = [];
+    if (player.hp > 0) drawables.push({ type: 'player', y: player.y, obj: player });
+    for (let e of enemies) drawables.push({ type: 'enemy', y: e.y, obj: e });
+    for (let b of lootBoxes) drawables.push({ type: 'box', y: b.y, obj: b });
+    for (let a of ammoBoxes) drawables.push({ type: 'ammoBox', y: a.y, obj: a });
+    
+    drawables.sort((a, b) => a.y - b.y);
+
+    for (let item of drawables) {
+        if (item.type === 'box') {
+            let box = item.obj; let glow = Math.abs(Math.sin(box.pulse)) * 8; let timeLeft = 600 - (globalTime - box.spawnTime);
+            if (timeLeft < 180 && globalTime % 20 < 10) ctx.globalAlpha = 0.4;
+            ctx.save(); ctx.translate(box.x, box.y);
+            
+            // 優化: Fake Glow
+            ctx.fillStyle = 'rgba(234, 179, 8, 0.2)'; ctx.beginPath(); ctx.arc(0, -15, 30 + glow, 0, Math.PI*2); ctx.fill();
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 0, 24, 12, 0, 0, Math.PI*2); ctx.fill();
+            let visualY = -15 - glow;
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-20, visualY - 15, 40, 30);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(-22, visualY - 23, 44, 15);
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-5, visualY - 10, 10, 10);
+            ctx.fillStyle = 'white'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center'; ctx.fillText('UP', 0, visualY - 30);
+            ctx.strokeStyle = 'white'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, visualY - 50, 10, -Math.PI/2, -Math.PI/2 + (timeLeft/600) * Math.PI*2); ctx.stroke();
+            ctx.restore(); ctx.globalAlpha = 1.0;
+        } 
+        else if (item.type === 'ammoBox') {
+            let box = item.obj; let glow = Math.abs(Math.sin(box.pulse)) * 8; let timeLeft = 600 - (globalTime - box.spawnTime);
+            if (timeLeft < 180 && globalTime % 20 < 10) ctx.globalAlpha = 0.4;
+            ctx.save(); ctx.translate(box.x, box.y);
+
+            // 優化: Fake Glow
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.2)'; ctx.beginPath(); ctx.arc(0, -15, 30 + glow, 0, Math.PI*2); ctx.fill();
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 0, 20, 10, 0, 0, Math.PI*2); ctx.fill();
+            let visualY = -15 - glow;
+            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-18, visualY - 12, 36, 24); 
+            ctx.fillStyle = '#3b82f6'; ctx.fillRect(-20, visualY - 20, 40, 12);
+            ctx.fillStyle = '#60a5fa'; ctx.fillRect(-5, visualY - 8, 10, 8);
+            ctx.fillStyle = 'white'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center'; ctx.fillText('AMMO', 0, visualY - 25);
+            ctx.strokeStyle = 'white'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, visualY - 40, 8, -Math.PI/2, -Math.PI/2 + (timeLeft/600) * Math.PI*2); ctx.stroke();
+            ctx.restore(); ctx.globalAlpha = 1.0;
+        }
+        else if (item.type === 'enemy') {
+            let e = item.obj; let isFacingRight = player.x > e.x; let bob = Math.abs(Math.sin(globalTime * 0.1 * e.speed + (e.x*0.01))) * (e.size * 0.15);
+            ctx.save(); ctx.translate(e.x, e.y); 
+            ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, e.size*0.5, e.size*0.2, 0, 0, Math.PI*2); ctx.fill();
+            let visualY = -10 - bob;
+            
+            // 放大遊戲內魔怪的視覺比例 (乘以 1.4)，讓五個等級的特徵更明顯，同時維持碰撞判定不變
+            let visualSize = e.size * 1.4;
+            drawMonsterEntity(ctx, visualSize, e.color, e.tier, visualY, isFacingRight);
+            
+            // Fake shadow text for performance
+            ctx.fillStyle = 'black'; ctx.font = 'bold 16px Arial'; ctx.textAlign = 'center'; ctx.fillText(`Lv.${e.tier}`, 2, visualY - visualSize*0.9 - 8);
+            ctx.fillStyle = 'white'; ctx.fillText(`Lv.${e.tier}`, 0, visualY - visualSize*0.9 - 10);
+            
+            let hpBarWidth = e.tier === 5 ? 100 : 50; ctx.fillStyle = '#334155'; ctx.fillRect(-hpBarWidth/2, visualY - visualSize*0.7 - 15, hpBarWidth, 8);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-hpBarWidth/2, visualY - visualSize*0.7 - 15, hpBarWidth * (e.hp / e.maxHp), 8);
+            ctx.restore();
+        }
+        else if (item.type === 'player') {
+            let p = item.obj; let isFacingRight = (player.angle > -Math.PI/2 && player.angle < Math.PI/2); let bob = p.isMoving ? Math.sin(globalTime * 0.5) * 4 : 0;
+            ctx.save(); ctx.translate(p.x, p.y);
+            ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, p.radius*1.2, p.radius*0.5, 0, 0, Math.PI*2); ctx.fill();
+            let visualY = -10 + bob; 
+            
+            let gunDrawLogic = () => {
+                if (player.weaponLevel === -1) return;
+                let wepColor = WEAPONS[player.weaponLevel] ? WEAPONS[player.weaponLevel].color : '#fff';
+                ctx.save(); ctx.translate(0, visualY - 5); ctx.rotate(p.angle || 0);
+                if (Math.abs(p.angle) > Math.PI/2) ctx.scale(1, -1);
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(0 - p.recoilOffset, -4, 25, 8); 
+                ctx.fillStyle = '#475569'; ctx.fillRect(10 - p.recoilOffset, -2, 15, 4); 
+                ctx.fillStyle = wepColor; ctx.fillRect(25 - p.recoilOffset, -3, 6, 6); ctx.restore();
+            };
+            
+            let aimUp = Math.sin(p.angle || 0) < 0; if (aimUp) gunDrawLogic();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(-12, visualY - 10); ctx.lineTo(-20, visualY + 20); ctx.lineTo(20, visualY + 20); ctx.lineTo(12, visualY - 10); ctx.fill();
+            let legSwing = p.isMoving ? Math.sin(globalTime * 0.8) * 8 : 0;
+            ctx.fillStyle = '#475569'; ctx.fillRect(-8, visualY + 15 - legSwing, 6, 12); ctx.fillRect(2, visualY + 15 + legSwing, 6, 12);
+            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(-12, visualY - 15, 24, 30); 
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-14, visualY - 15, 28, 16); 
+            ctx.fillStyle = '#fcd34d'; ctx.beginPath(); ctx.arc(0, visualY - 25, 16, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(0, visualY - 28, 17, Math.PI, 0); ctx.fill(); ctx.fillRect(-18, visualY - 28, 36, 6); 
+            ctx.fillStyle = '#b91c1c'; ctx.fillRect(-3, visualY - 48, 6, 12);
+            let eyeX = Math.cos(p.angle || 0) * 3; let eyeY = Math.sin(p.angle || 0) * 3;
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-5 + eyeX, visualY - 23 + eyeY, 3, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(5 + eyeX, visualY - 23 + eyeY, 3, 0, Math.PI*2); ctx.fill();
+            
+            if (player.weaponLevel >= 0) {
+                ctx.fillStyle = '#fcd34d'; ctx.beginPath(); ctx.arc(Math.cos(p.angle || 0)*10 - p.recoilOffset, visualY - 5 + Math.sin(p.angle || 0)*10, 5, 0, Math.PI*2); ctx.fill();
+            }
+            
+            if (!aimUp) gunDrawLogic(); 
+            ctx.restore();
+        }
+    }
+
+    for (let b of bullets) {
+        ctx.save(); ctx.translate(b.x, b.y - 15); ctx.rotate(Math.atan2(b.vy, b.vx)); 
+        // 優化: Fake Glow 代替 shadowBlur
+        ctx.globalAlpha = 0.4; ctx.fillStyle = b.glow; ctx.beginPath(); ctx.roundRect(-10, -b.radius, 20 + b.radius*4, b.radius*2, 5); ctx.fill();
+        ctx.globalAlpha = 1.0; ctx.fillStyle = b.color; ctx.beginPath(); ctx.roundRect(-10, -b.radius/2, 20 + b.radius*2, b.radius, 5); ctx.fill();
+        ctx.restore();
+    }
+    
+    for (let p of particles) { ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1.0;
+    
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let text of floatingTexts) {
+        ctx.globalAlpha = text.life; ctx.font = `bold ${text.size}px Arial`;
+        // 優化: 移除 shadowBlur，改用繪製兩次文字模擬邊框
+        ctx.fillStyle = 'black'; ctx.fillText(text.text, text.x + 2, text.y + 2);
+        ctx.fillStyle = text.color; ctx.fillText(text.text, text.x, text.y);
+    }
+    ctx.globalAlpha = 1.0;
+
+    let gameCenterX = UI_BOUND + (logicalWidth - UI_BOUND) / 2;
+
+    // --- 繪製正上方目前程度與倍率 (加入課題名稱並分2行顯示) ---
+    if (gameState === 'PLAYING') {
+        ctx.save();
+        ctx.textAlign = 'center';
+        
+        let multObj = { '1': '1.0', '2': '1.2', '3': '1.4', '4': '1.6', '5': '1.8' };
+        let diffLabels = {
+            '1': '10-50 整數加減運算',
+            '2': '整數四則混合運算 (先乘除後加減)',
+            '3': '加減混合 及 基礎指數',
+            '4': '捨入、展開、因式分解、指數 (基礎隨機)',
+            '5': '捨入、展開、因式分解、指數 (進階隨機)'
+        };
+        let currentMult = multObj[currentDifficulty] || '1.0';
+        let currentLabel = diffLabels[currentDifficulty] || '';
+        
+        let line1Text = `程度 ${currentDifficulty} (分數 x${currentMult})`;
+        let line2Text = currentLabel;
+        
+        // 第一行 (程度與分數倍大，字體較大)
+        ctx.textBaseline = 'top';
+        ctx.font = 'bold 24px Arial';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // 黑色陰影
+        ctx.fillText(line1Text, gameCenterX + 2, 22);
+        ctx.fillStyle = '#fbbf24'; // 黃色文字
+        ctx.fillText(line1Text, gameCenterX, 20);
+
+        // 第二行 (該程度內容敘述，字體較小)
+        ctx.font = 'bold 16px Arial';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'; // 黑色陰影
+        ctx.fillText(line2Text, gameCenterX + 2, 52);
+        ctx.fillStyle = '#e2e8f0'; // 白色偏灰文字
+        ctx.fillText(line2Text, gameCenterX, 50);
+
+        ctx.restore();
+    }
+
+    if (gameState === 'PLAYING' && ('ontouchstart' in window)) {
+        const drawJoy = (joy, base) => {
+            if (!joy.active) return; // 只有在按住時才繪製搖桿，實現完全浮動隱形體驗
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)'; ctx.beginPath(); ctx.arc(base.x, base.y, joyRadius, 0, Math.PI*2); ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.beginPath(); ctx.arc(joy.stick.x, joy.stick.y, joyRadius/2.5, 0, Math.PI*2); ctx.fill();
+        };
+        drawJoy(leftJoy, leftJoyBase); 
+    }
+
+    if (gameState === 'GAME_OVER' || gameState === 'VICTORY') {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+        ctx.textAlign = 'center';
+        
+        let mult = { '1': 1, '2': 1.2, '3': 1.4, '4': 1.6, '5': 1.8 }[currentDifficulty] || 1;
+        let finalScore = Math.round(enemiesKilled * mult);
+
+        if (gameState === 'VICTORY') {
+            ctx.fillStyle = 'black'; ctx.font = 'bold 60px Arial'; ctx.fillText('MISSION ACCOMPLISHED!', gameCenterX + 3, logicalHeight/2 - 147); // Fake shadow
+            ctx.fillStyle = '#fbbf24'; ctx.fillText('MISSION ACCOMPLISHED!', gameCenterX, logicalHeight/2 - 150);
+            ctx.fillStyle = 'white'; ctx.font = 'bold 24px Arial'; 
+            let finalWepName = player.weaponLevel >= 0 ? WEAPONS[player.weaponLevel].name : '無';
+            ctx.fillText(`成功擊殺終極 Boss！ 最終武器: ${finalWepName}`, gameCenterX, logicalHeight/2 - 80);
+            // 顯示計算公式
+            ctx.fillText(`總得分: ${enemiesKilled} x ${mult} = ${finalScore}分`, gameCenterX, logicalHeight/2 - 45);
+        } else {
+            ctx.fillStyle = 'black'; ctx.font = 'bold 80px Arial'; ctx.fillText('YOU DIED', gameCenterX + 4, logicalHeight/2 - 146);
+            ctx.fillStyle = '#ef4444'; ctx.fillText('YOU DIED', gameCenterX, logicalHeight/2 - 150);
+            ctx.fillStyle = 'white'; ctx.font = 'bold 28px Arial';
+            // 顯示計算公式
+            ctx.fillText(`擊殺數: ${enemiesKilled} / ${TOTAL_MONSTERS} (總得分: ${enemiesKilled} x ${mult} = ${finalScore}分)`, gameCenterX, logicalHeight/2 - 80);
+        }
+    }
+    
+    ctx.restore(); 
+}
+
+async function loadGameData() {
+    if (GAS_WEB_APP_URL) {
+        try {
+            const data = await Cloud.requestAction('getGameData');
+            
+            let weaponsData = data.weapons;
+            if (weaponsData && weaponsData.length > 1) {
+                let rows = weaponsData;
+                let wepIdx = 0;
+                
+                for(let i=1; i<rows.length; i++) {
+                    let levelCol = String(rows[i][0]).trim();
+                    let nameCol = String(rows[i][1]).trim();
+                    
+                    if (!levelCol && !nameCol) continue;
+                    
+                    // 從整行掃描全域箱子時間設定
+                    if (rows[i].length > 9 && rows[i][9] !== "") { 
+                        let val = parseFloat(rows[i][9]); 
+                        if (!isNaN(val) && val > 0) lootBoxSpawnInterval = Math.floor(val * 60); 
+                    }
+                    if (rows[i].length > 10 && rows[i][10] !== "") { 
+                        let val = parseFloat(rows[i][10]); 
+                        if (!isNaN(val) && val > 0) ammoBoxSpawnInterval = Math.floor(val * 60); 
+                    }
+                    
+                    // 判斷是否為無裝備的「第 0 級」
+                    let isBaseLevel = levelCol === "0" || levelCol.includes("0") || nameCol.includes("空手") || nameCol.includes("沒有槍") || nameCol.includes("未裝備");
+                    
+                    if (isBaseLevel) {
+                        if (rows[i].length > 5 && rows[i][5] !== "") {
+                            let spd = parseFloat(rows[i][5]);
+                            if (!isNaN(spd)) basePlayerSpeed = spd;
+                        }
+                        if (gameState === 'START_MENU') player.speed = basePlayerSpeed;
+                    } else if (wepIdx < WEAPONS.length && rows[i].length >= 6) {
+                        WEAPONS[wepIdx].name = nameCol || WEAPONS[wepIdx].name; 
+                        
+                        // 強制精確數值解析，修復「填寫 0 會被略過」的 Bug
+                        if (rows[i][2] !== "") { let v = parseFloat(rows[i][2]); if(!isNaN(v)) WEAPONS[wepIdx].damage = v; }
+                        if (rows[i][3] !== "") { let v = parseInt(rows[i][3]); if(!isNaN(v)) WEAPONS[wepIdx].bullets = v; }
+                        if (rows[i][4] !== "") { let v = parseInt(rows[i][4]); if(!isNaN(v)) WEAPONS[wepIdx].fireRate = v; }
+                        if (rows[i][5] !== "") { let v = parseFloat(rows[i][5]); if(!isNaN(v)) WEAPONS[wepIdx].playerSpeed = v; }
+                        if (rows[i].length > 6 && rows[i][6] !== "") { let v = parseInt(rows[i][6]); if(!isNaN(v)) WEAPONS[wepIdx].reloadAmmo = v; }
+                        if (rows[i].length > 7 && rows[i][7] !== "") { let v = parseInt(rows[i][7]); if(!isNaN(v)) WEAPONS[wepIdx].magCapacity = v; }
+                        if (rows[i].length > 8 && rows[i][8] !== "") { let v = parseInt(rows[i][8]); if(!isNaN(v)) WEAPONS[wepIdx].ammoBoxRefill = v; }
+                        wepIdx++;
+                    }
+                }
+            }
+            
+            let monstersData = data.monsters;
+            if (monstersData && monstersData.length > 1) {
+                let rows = monstersData;
+                for(let i=1; i<rows.length; i++) {
+                    let mIdx = i - 1; // 確保按順序對應到 MONSTER_BASE
+                    if (rows[i].length >= 5 && mIdx >= 0 && mIdx < MONSTER_BASE.length) {
+                        if (rows[i][1] !== "") MONSTER_BASE[mIdx].name = String(rows[i][1]).trim() || MONSTER_BASE[mIdx].name; 
+                        if (rows[i][2] !== "") { let v = parseInt(rows[i][2]); if(!isNaN(v)) MONSTER_BASE[mIdx].count = v; }
+                        if (rows[i][3] !== "") { let v = parseFloat(rows[i][3]); if(!isNaN(v)) MONSTER_BASE[mIdx].hp = v; }
+                        if (rows[i][4] !== "") { let v = parseFloat(rows[i][4]); if(!isNaN(v)) MONSTER_BASE[mIdx].speed = v; }
+                    }
+                }
+            }
+        } catch(e) { 
+            console.error("載入數據失敗，使用本地預設值:", e); 
+            let loadingScreen = document.getElementById('loading-screen');
+            if(loadingScreen) {
+                loadingScreen.innerHTML = "<span style='color:#ef4444; text-align:center;'>❌ Google Sheet 連線被拒絕<br><span style='font-size:18px;'>請前往 Apps Script 將存取權限設為「所有人(Anyone)」<br>3 秒後使用本地預設值啟動...</span></span>";
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    let menu = document.getElementById('start-menu');
+                    if (menu) menu.style.display = 'flex';
+                    gameState = 'START_MENU';
+                    gameLoop();
+                }, 4000);
+                return;
+            }
+        }
+    }
+    document.getElementById('loading-screen').style.display = 'none';
+    
+    let menu = document.getElementById('start-menu');
+    if (menu) menu.style.display = 'flex';
+    gameState = 'START_MENU';
+    gameLoop(); 
+}
+
+function gameLoop() { 
+    if (typeof update === 'function') update(); 
+    if (typeof draw === 'function') draw(); 
+    requestAnimationFrame(gameLoop); 
+}
+
+// 遊戲入口
+if (document.getElementById('start-menu')) {
+    loadGameData();
+}
+
+</script>
+
+<script type="module" src="js/device-diagnostics.js"></script>
+</body>
+</html>

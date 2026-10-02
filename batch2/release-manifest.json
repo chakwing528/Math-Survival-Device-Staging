@@ -1,0 +1,1267 @@
+{
+  "schema": 1,
+  "createdAt": "2026-10-02T03:43:26.700Z",
+  "purpose": "isolated-device-comparison",
+  "cloudAccess": "disabled-by-adapter-and-CSP",
+  "variants": {
+    "baseline": {
+      "version": "Math Survival FPS V3.12",
+      "sources": [
+        {
+          "path": "404.html",
+          "bytes": 868,
+          "sha256": "c95edfd288658cbf2a64f153967ad0ec2138ea9a2fb04fb2331912367b19d69e"
+        },
+        {
+          "path": "assets/models/credits.txt",
+          "bytes": 3443,
+          "sha256": "1640acc1b0d40d285a51ca241b405bcf7370b53051e5c09833e34eae04dba609"
+        },
+        {
+          "path": "assets/models/grass1.glb",
+          "bytes": 767660,
+          "sha256": "f773f5f46c688673482c0a13db231b6fca5ab12279ab5d1def805ceccc1b5aef"
+        },
+        {
+          "path": "assets/models/gun_9mm.glb",
+          "bytes": 133928,
+          "sha256": "be431e9fa5b595f0f55c007dc82bad9c00fc930379dffc17a61204e45d3a7d22"
+        },
+        {
+          "path": "assets/models/gun_pistol.glb",
+          "bytes": 53776,
+          "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+        },
+        {
+          "path": "assets/models/gun_revolver.glb",
+          "bytes": 79988,
+          "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+        },
+        {
+          "path": "assets/models/gun_rifle.glb",
+          "bytes": 133980,
+          "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+        },
+        {
+          "path": "assets/models/gun_scifi.glb",
+          "bytes": 91088,
+          "sha256": "066a677cf1a4d053eefcd94830151cdbb18374a575288c5d972c098b79d7b295"
+        },
+        {
+          "path": "assets/models/gun_shotgun.glb",
+          "bytes": 55352,
+          "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+        },
+        {
+          "path": "assets/models/gun_smg.glb",
+          "bytes": 70976,
+          "sha256": "69df22d1aa8603d66366d20c46755cca2a19e1cabe8c1db1b72edb491ae48699"
+        },
+        {
+          "path": "assets/models/gun_sniper.glb",
+          "bytes": 76652,
+          "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
+        },
+        {
+          "path": "assets/models/pine1-pilot.glb",
+          "bytes": 975832,
+          "sha256": "b93614db983257b990322b311bd6cfe43c1d1671aa388198d634c8385d0e33ae"
+        },
+        {
+          "path": "assets/models/pine1.glb",
+          "bytes": 2219996,
+          "sha256": "d5d7714406e11c7f6578adda7f4f1ec6f6fe1c514b1e97fda923d83845b028b2"
+        },
+        {
+          "path": "assets/models/pine2.glb",
+          "bytes": 2261060,
+          "sha256": "3a5db923999bd47281f1f38cf8451c1544acfad33d953892fa95ca74765be361"
+        },
+        {
+          "path": "assets/models/plant.glb",
+          "bytes": 685820,
+          "sha256": "133117ea9c4e6b35ec5085ba73cd66a43e6befe31885f68fda359fa504b75d2d"
+        },
+        {
+          "path": "assets/models/plant_big.glb",
+          "bytes": 698784,
+          "sha256": "3c34a8e45ce6ac51c0cbd46494bda431f5b3cc982d5810d673f2a9758089deed"
+        },
+        {
+          "path": "assets/models/rock1.glb",
+          "bytes": 1064792,
+          "sha256": "99881282aa8ee2bc89ac782911b90909c84e33d693c3a9c2ef5085f1d8214ffe"
+        },
+        {
+          "path": "assets/models/rock2.glb",
+          "bytes": 1060940,
+          "sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322"
+        },
+        {
+          "path": "assets/models/small_plant.glb",
+          "bytes": 14664,
+          "sha256": "0c12e3e9bcf540f428b646f6ed2d05b2546511a721cdd613c72a4828aea83c20"
+        },
+        {
+          "path": "assets/models/soldier-pilot.glb",
+          "bytes": 382628,
+          "sha256": "d527e681c31b70caa15d673aa25bd43ebe9c2b13ce1f179f547e28d63602bade"
+        },
+        {
+          "path": "assets/models/soldier.glb",
+          "bytes": 1333700,
+          "sha256": "06597e2cd20840eee8bed03790f32138e379ba3d6c7f61eb87e29f0c672d4d54"
+        },
+        {
+          "path": "assets/models/tallgrass.glb",
+          "bytes": 88020,
+          "sha256": "497f6303b662b2f65eea4f158d9f02d18a672d4f1422c7ba1df36be3be9caaa3"
+        },
+        {
+          "path": "assets/models/twisted1-pilot.glb",
+          "bytes": 1490792,
+          "sha256": "68b450a4a4b3e25e858544bbf7ae3ebfa54731cc7d9ffb30f12a8cc700cfcd14"
+        },
+        {
+          "path": "assets/models/twisted1.glb",
+          "bytes": 3089768,
+          "sha256": "b2fb1ec0bdb495b7dca7dbd213b0b5349e6da8d7b7143d62d8563820f2997d83"
+        },
+        {
+          "path": "assets/models/twisted2.glb",
+          "bytes": 3075984,
+          "sha256": "01c7f5b15d1df6485fd90ce050b015a2023d2717f8c7c535dd12a91cd8a81c73"
+        },
+        {
+          "path": "assets/models/zombie_a.glb",
+          "bytes": 981672,
+          "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
+        },
+        {
+          "path": "assets/models/zombie_anim.glb",
+          "bytes": 694500,
+          "sha256": "02d990c2e442855a7a524a75b51982dc07aec3ee44a48243d61988e125e75a60"
+        },
+        {
+          "path": "assets/models/zombie_b.glb",
+          "bytes": 238624,
+          "sha256": "1cc73c5deff5bfab2ded571f53993afb6dce01baa86172ea5ab027900632bf4c"
+        },
+        {
+          "path": "assets/models/zombie_c.glb",
+          "bytes": 681436,
+          "sha256": "a56b9e79cdf979363977c8252bf2d870061fce36a86595e9d90631ecd8687a1f"
+        },
+        {
+          "path": "audio/bgm.mp3",
+          "bytes": 6215608,
+          "sha256": "1d65838d6ade13f2f37c05fc3390b7108c030a76c266c7de1eb0338f2ee702af"
+        },
+        {
+          "path": "audio/emptyAmmoSfx.m4a",
+          "bytes": 26388,
+          "sha256": "5906ddb3b60d8e93875574f52e031d8117e4dd7fa6d308aac130f5a12cf7f8c5"
+        },
+        {
+          "path": "audio/reloadSfx.m4a",
+          "bytes": 25724,
+          "sha256": "2f9f53391d90ffa7a601ed4c2019fa6ebea3ad156a2d1f06c183483be8996638"
+        },
+        {
+          "path": "audio/shootSfx.m4a",
+          "bytes": 50101,
+          "sha256": "b47d859a60a0faa7ddee1d10a21add7e26c128b9faa2f9f5c6360b492d6d505b"
+        },
+        {
+          "path": "classic-2d.html",
+          "bytes": 93189,
+          "sha256": "17ba1f640d25493d0b7b45d41db1953397b469bb0e4e1c5bc7488a295c0d6902"
+        },
+        {
+          "path": "index.html",
+          "bytes": 61102,
+          "sha256": "5f5063a707033d2520e3ccaf97b9af83dc4945741a2b3f267a16c20d0a576692"
+        },
+        {
+          "path": "js/ambient.js",
+          "bytes": 7445,
+          "sha256": "0d4d6c16df492d94681730c129bbab6dd259cda2acd9bacde60b85b5abe8cfd6"
+        },
+        {
+          "path": "js/assets.js",
+          "bytes": 7401,
+          "sha256": "5ee70befc4d85295aedab1d9a5f61235c41503d40ed82c2ed1f221a4dec9a413"
+        },
+        {
+          "path": "js/audio.js",
+          "bytes": 6786,
+          "sha256": "59f5817d42907b1e2e6b2a2f49deee3e705d6096e47f4e526944be8e63b7ae68"
+        },
+        {
+          "path": "js/cloud-core.js",
+          "bytes": 15993,
+          "sha256": "9f49c30bda32b459fce1de580c88e751a8c3fd2bc2525326d12e3e899c819b93"
+        },
+        {
+          "path": "js/cloud-runtime-config.js",
+          "bytes": 309,
+          "sha256": "99a9987fcf6ad67c0e7921cd982b163a453a7d06b1956a2c0bf8c0b7a7fb8127"
+        },
+        {
+          "path": "js/config.js",
+          "bytes": 6898,
+          "sha256": "56b72af9f6702b3cc7be0d8b7d673dd2009bce4efe8be19a82a96ea9bc54fa98"
+        },
+        {
+          "path": "js/device.js",
+          "bytes": 8366,
+          "sha256": "f0fdaa889554dc2257472980d18ee8bdc86c3ca3693d455440d196aa73bc9653"
+        },
+        {
+          "path": "js/game.js",
+          "bytes": 144985,
+          "sha256": "b7f033081374cae2792c8b8e4cb172d25152b9b061db0b71cb9de40a33b60cad"
+        },
+        {
+          "path": "js/graphics-profile.js",
+          "bytes": 943,
+          "sha256": "813d0488259ada9e68f75a34fce0d8487b03be055272b22b20099b8e052e7229"
+        },
+        {
+          "path": "js/helpers.js",
+          "bytes": 880,
+          "sha256": "d02ecab68b4a433571a1f68ae26612ccf82dc2ca21a25d40b562234da247b7f0"
+        },
+        {
+          "path": "js/input.js",
+          "bytes": 13450,
+          "sha256": "3521275f44242a95c70aefee31f7f3bd48d0720316e6f252987c33393737551d"
+        },
+        {
+          "path": "js/leaderboard.js",
+          "bytes": 1813,
+          "sha256": "00fe3dccdc0df3529077df36bf7155a77dd89f3df20101f09045c6fe52ace47c"
+        },
+        {
+          "path": "js/main.js",
+          "bytes": 11139,
+          "sha256": "730a52dfa28b6788f9e491de8e92f4ab2e407cca26fd161bf2ec32b066ed6017"
+        },
+        {
+          "path": "js/math.js",
+          "bytes": 18216,
+          "sha256": "319c1cb0625020c852c600eeb91736d3fa88a27f2d6d23b4efe147c8705b35aa"
+        },
+        {
+          "path": "js/resource-lifecycle.js",
+          "bytes": 4467,
+          "sha256": "3528ff39f5861bae72addc8bd94e26a27aa3aa43f15213b95aa842366cd7747c"
+        },
+        {
+          "path": "js/runtime-performance.js",
+          "bytes": 9840,
+          "sha256": "f38556e0746b902a50118e2275b641f9f520f29bfb30edd4a05f8847525f279c"
+        },
+        {
+          "path": "js/school.js",
+          "bytes": 13101,
+          "sha256": "49e2753809b7d56178c2f81dce1faba0f67eba41d8831f242751475fe63228d5"
+        },
+        {
+          "path": "js/static-batches.js",
+          "bytes": 7129,
+          "sha256": "ceb39ddb23144da21c1161f6f4777de7882371fa17552080ddb950636ba9a39f"
+        },
+        {
+          "path": "js/topics/expansion.js",
+          "bytes": 9971,
+          "sha256": "4998d114e208e39c3d76576f5483265b8fe32b75903cdd30f9c86d351d20a1a9"
+        },
+        {
+          "path": "js/topics/factorization.js",
+          "bytes": 18066,
+          "sha256": "24851ba5687f8ac029d1ddb9b644faee2135a9638411143992ccec426dc33bbf"
+        },
+        {
+          "path": "js/topics/indices.js",
+          "bytes": 14858,
+          "sha256": "5215ca55df44059f3171e83739e3534434e9aeb253d14a7375a586edd1393e05"
+        },
+        {
+          "path": "js/topics/rounding.js",
+          "bytes": 7358,
+          "sha256": "d692ec8cc1a665afd936ba70fd94d8e22cc505632d32889c4784efae679fd136"
+        },
+        {
+          "path": "js/tracer-pool.js",
+          "bytes": 4374,
+          "sha256": "216e881fd62c37a7d74d01d5b0cc66b9315e1c9bb65a3592e7939c3cd0338009"
+        }
+      ],
+      "artifact": [
+        {
+          "path": "404.html",
+          "bytes": 868,
+          "sha256": "c95edfd288658cbf2a64f153967ad0ec2138ea9a2fb04fb2331912367b19d69e"
+        },
+        {
+          "path": "assets/models/credits.txt",
+          "bytes": 3443,
+          "sha256": "1640acc1b0d40d285a51ca241b405bcf7370b53051e5c09833e34eae04dba609"
+        },
+        {
+          "path": "assets/models/grass1.glb",
+          "bytes": 767660,
+          "sha256": "f773f5f46c688673482c0a13db231b6fca5ab12279ab5d1def805ceccc1b5aef"
+        },
+        {
+          "path": "assets/models/gun_9mm.glb",
+          "bytes": 133928,
+          "sha256": "be431e9fa5b595f0f55c007dc82bad9c00fc930379dffc17a61204e45d3a7d22"
+        },
+        {
+          "path": "assets/models/gun_pistol.glb",
+          "bytes": 53776,
+          "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+        },
+        {
+          "path": "assets/models/gun_revolver.glb",
+          "bytes": 79988,
+          "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+        },
+        {
+          "path": "assets/models/gun_rifle.glb",
+          "bytes": 133980,
+          "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+        },
+        {
+          "path": "assets/models/gun_scifi.glb",
+          "bytes": 91088,
+          "sha256": "066a677cf1a4d053eefcd94830151cdbb18374a575288c5d972c098b79d7b295"
+        },
+        {
+          "path": "assets/models/gun_shotgun.glb",
+          "bytes": 55352,
+          "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+        },
+        {
+          "path": "assets/models/gun_smg.glb",
+          "bytes": 70976,
+          "sha256": "69df22d1aa8603d66366d20c46755cca2a19e1cabe8c1db1b72edb491ae48699"
+        },
+        {
+          "path": "assets/models/gun_sniper.glb",
+          "bytes": 76652,
+          "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
+        },
+        {
+          "path": "assets/models/pine1-pilot.glb",
+          "bytes": 975832,
+          "sha256": "b93614db983257b990322b311bd6cfe43c1d1671aa388198d634c8385d0e33ae"
+        },
+        {
+          "path": "assets/models/pine1.glb",
+          "bytes": 2219996,
+          "sha256": "d5d7714406e11c7f6578adda7f4f1ec6f6fe1c514b1e97fda923d83845b028b2"
+        },
+        {
+          "path": "assets/models/pine2.glb",
+          "bytes": 2261060,
+          "sha256": "3a5db923999bd47281f1f38cf8451c1544acfad33d953892fa95ca74765be361"
+        },
+        {
+          "path": "assets/models/plant.glb",
+          "bytes": 685820,
+          "sha256": "133117ea9c4e6b35ec5085ba73cd66a43e6befe31885f68fda359fa504b75d2d"
+        },
+        {
+          "path": "assets/models/plant_big.glb",
+          "bytes": 698784,
+          "sha256": "3c34a8e45ce6ac51c0cbd46494bda431f5b3cc982d5810d673f2a9758089deed"
+        },
+        {
+          "path": "assets/models/rock1.glb",
+          "bytes": 1064792,
+          "sha256": "99881282aa8ee2bc89ac782911b90909c84e33d693c3a9c2ef5085f1d8214ffe"
+        },
+        {
+          "path": "assets/models/rock2.glb",
+          "bytes": 1060940,
+          "sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322"
+        },
+        {
+          "path": "assets/models/small_plant.glb",
+          "bytes": 14664,
+          "sha256": "0c12e3e9bcf540f428b646f6ed2d05b2546511a721cdd613c72a4828aea83c20"
+        },
+        {
+          "path": "assets/models/soldier-pilot.glb",
+          "bytes": 382628,
+          "sha256": "d527e681c31b70caa15d673aa25bd43ebe9c2b13ce1f179f547e28d63602bade"
+        },
+        {
+          "path": "assets/models/soldier.glb",
+          "bytes": 1333700,
+          "sha256": "06597e2cd20840eee8bed03790f32138e379ba3d6c7f61eb87e29f0c672d4d54"
+        },
+        {
+          "path": "assets/models/tallgrass.glb",
+          "bytes": 88020,
+          "sha256": "497f6303b662b2f65eea4f158d9f02d18a672d4f1422c7ba1df36be3be9caaa3"
+        },
+        {
+          "path": "assets/models/twisted1-pilot.glb",
+          "bytes": 1490792,
+          "sha256": "68b450a4a4b3e25e858544bbf7ae3ebfa54731cc7d9ffb30f12a8cc700cfcd14"
+        },
+        {
+          "path": "assets/models/twisted1.glb",
+          "bytes": 3089768,
+          "sha256": "b2fb1ec0bdb495b7dca7dbd213b0b5349e6da8d7b7143d62d8563820f2997d83"
+        },
+        {
+          "path": "assets/models/twisted2.glb",
+          "bytes": 3075984,
+          "sha256": "01c7f5b15d1df6485fd90ce050b015a2023d2717f8c7c535dd12a91cd8a81c73"
+        },
+        {
+          "path": "assets/models/zombie_a.glb",
+          "bytes": 981672,
+          "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
+        },
+        {
+          "path": "assets/models/zombie_anim.glb",
+          "bytes": 694500,
+          "sha256": "02d990c2e442855a7a524a75b51982dc07aec3ee44a48243d61988e125e75a60"
+        },
+        {
+          "path": "assets/models/zombie_b.glb",
+          "bytes": 238624,
+          "sha256": "1cc73c5deff5bfab2ded571f53993afb6dce01baa86172ea5ab027900632bf4c"
+        },
+        {
+          "path": "assets/models/zombie_c.glb",
+          "bytes": 681436,
+          "sha256": "a56b9e79cdf979363977c8252bf2d870061fce36a86595e9d90631ecd8687a1f"
+        },
+        {
+          "path": "audio/bgm.mp3",
+          "bytes": 6215608,
+          "sha256": "1d65838d6ade13f2f37c05fc3390b7108c030a76c266c7de1eb0338f2ee702af"
+        },
+        {
+          "path": "audio/emptyAmmoSfx.m4a",
+          "bytes": 26388,
+          "sha256": "5906ddb3b60d8e93875574f52e031d8117e4dd7fa6d308aac130f5a12cf7f8c5"
+        },
+        {
+          "path": "audio/reloadSfx.m4a",
+          "bytes": 25724,
+          "sha256": "2f9f53391d90ffa7a601ed4c2019fa6ebea3ad156a2d1f06c183483be8996638"
+        },
+        {
+          "path": "audio/shootSfx.m4a",
+          "bytes": 50101,
+          "sha256": "b47d859a60a0faa7ddee1d10a21add7e26c128b9faa2f9f5c6360b492d6d505b"
+        },
+        {
+          "path": "classic-2d.html",
+          "bytes": 93739,
+          "sha256": "b16447ae9304ac0a479cd4171f0e314c3ab119e4882ba52357564ae00380045d"
+        },
+        {
+          "path": "index.html",
+          "bytes": 61652,
+          "sha256": "b576dcec0dcd84234b956c636550b4ada835ff91774752f327ac5a63c838f4d2"
+        },
+        {
+          "path": "js/ambient.js",
+          "bytes": 7445,
+          "sha256": "0d4d6c16df492d94681730c129bbab6dd259cda2acd9bacde60b85b5abe8cfd6"
+        },
+        {
+          "path": "js/assets.js",
+          "bytes": 7401,
+          "sha256": "5ee70befc4d85295aedab1d9a5f61235c41503d40ed82c2ed1f221a4dec9a413"
+        },
+        {
+          "path": "js/audio.js",
+          "bytes": 6786,
+          "sha256": "59f5817d42907b1e2e6b2a2f49deee3e705d6096e47f4e526944be8e63b7ae68"
+        },
+        {
+          "path": "js/cloud-core.js",
+          "bytes": 15993,
+          "sha256": "9f49c30bda32b459fce1de580c88e751a8c3fd2bc2525326d12e3e899c819b93"
+        },
+        {
+          "path": "js/cloud-runtime-config.js",
+          "bytes": 309,
+          "sha256": "99a9987fcf6ad67c0e7921cd982b163a453a7d06b1956a2c0bf8c0b7a7fb8127"
+        },
+        {
+          "path": "js/config.js",
+          "bytes": 6898,
+          "sha256": "56b72af9f6702b3cc7be0d8b7d673dd2009bce4efe8be19a82a96ea9bc54fa98"
+        },
+        {
+          "path": "js/device.js",
+          "bytes": 8366,
+          "sha256": "f0fdaa889554dc2257472980d18ee8bdc86c3ca3693d455440d196aa73bc9653"
+        },
+        {
+          "path": "js/game.js",
+          "bytes": 144985,
+          "sha256": "b7f033081374cae2792c8b8e4cb172d25152b9b061db0b71cb9de40a33b60cad"
+        },
+        {
+          "path": "js/graphics-profile.js",
+          "bytes": 943,
+          "sha256": "813d0488259ada9e68f75a34fce0d8487b03be055272b22b20099b8e052e7229"
+        },
+        {
+          "path": "js/helpers.js",
+          "bytes": 880,
+          "sha256": "d02ecab68b4a433571a1f68ae26612ccf82dc2ca21a25d40b562234da247b7f0"
+        },
+        {
+          "path": "js/input.js",
+          "bytes": 13450,
+          "sha256": "3521275f44242a95c70aefee31f7f3bd48d0720316e6f252987c33393737551d"
+        },
+        {
+          "path": "js/leaderboard.js",
+          "bytes": 1813,
+          "sha256": "00fe3dccdc0df3529077df36bf7155a77dd89f3df20101f09045c6fe52ace47c"
+        },
+        {
+          "path": "js/main.js",
+          "bytes": 11139,
+          "sha256": "730a52dfa28b6788f9e491de8e92f4ab2e407cca26fd161bf2ec32b066ed6017"
+        },
+        {
+          "path": "js/math.js",
+          "bytes": 18216,
+          "sha256": "319c1cb0625020c852c600eeb91736d3fa88a27f2d6d23b4efe147c8705b35aa"
+        },
+        {
+          "path": "js/resource-lifecycle.js",
+          "bytes": 4467,
+          "sha256": "3528ff39f5861bae72addc8bd94e26a27aa3aa43f15213b95aa842366cd7747c"
+        },
+        {
+          "path": "js/runtime-performance.js",
+          "bytes": 9840,
+          "sha256": "f38556e0746b902a50118e2275b641f9f520f29bfb30edd4a05f8847525f279c"
+        },
+        {
+          "path": "js/school.js",
+          "bytes": 13101,
+          "sha256": "49e2753809b7d56178c2f81dce1faba0f67eba41d8831f242751475fe63228d5"
+        },
+        {
+          "path": "js/static-batches.js",
+          "bytes": 7129,
+          "sha256": "ceb39ddb23144da21c1161f6f4777de7882371fa17552080ddb950636ba9a39f"
+        },
+        {
+          "path": "js/topics/expansion.js",
+          "bytes": 9971,
+          "sha256": "4998d114e208e39c3d76576f5483265b8fe32b75903cdd30f9c86d351d20a1a9"
+        },
+        {
+          "path": "js/topics/factorization.js",
+          "bytes": 18066,
+          "sha256": "24851ba5687f8ac029d1ddb9b644faee2135a9638411143992ccec426dc33bbf"
+        },
+        {
+          "path": "js/topics/indices.js",
+          "bytes": 14858,
+          "sha256": "5215ca55df44059f3171e83739e3534434e9aeb253d14a7375a586edd1393e05"
+        },
+        {
+          "path": "js/topics/rounding.js",
+          "bytes": 7358,
+          "sha256": "d692ec8cc1a665afd936ba70fd94d8e22cc505632d32889c4784efae679fd136"
+        },
+        {
+          "path": "js/tracer-pool.js",
+          "bytes": 4374,
+          "sha256": "216e881fd62c37a7d74d01d5b0cc66b9315e1c9bb65a3592e7939c3cd0338009"
+        },
+        {
+          "path": "js/device-staging.js",
+          "bytes": 3318,
+          "sha256": "c8b6931fa3f753df581227b39d0513d964a6d771604790fae07bb06ecfb6d76e"
+        },
+        {
+          "path": "js/device-diagnostics.js",
+          "bytes": 7351,
+          "sha256": "5f79aaa4e1b2c05ad16767f4c381e1de431227784e66448aa52c5c069c9ce2f8"
+        }
+      ]
+    },
+    "candidate": {
+      "version": "Math Survival FPS V3.13",
+      "sources": [
+        {
+          "path": "404.html",
+          "bytes": 868,
+          "sha256": "c95edfd288658cbf2a64f153967ad0ec2138ea9a2fb04fb2331912367b19d69e"
+        },
+        {
+          "path": "assets/models/credits.txt",
+          "bytes": 4217,
+          "sha256": "8d4df776d844832047928b70a683b9ee04a7844f2496f7211048935e175225f4"
+        },
+        {
+          "path": "assets/models/grass1.glb",
+          "bytes": 767660,
+          "sha256": "f773f5f46c688673482c0a13db231b6fca5ab12279ab5d1def805ceccc1b5aef"
+        },
+        {
+          "path": "assets/models/gun_9mm.glb",
+          "bytes": 133928,
+          "sha256": "be431e9fa5b595f0f55c007dc82bad9c00fc930379dffc17a61204e45d3a7d22"
+        },
+        {
+          "path": "assets/models/gun_pistol.glb",
+          "bytes": 53776,
+          "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+        },
+        {
+          "path": "assets/models/gun_revolver.glb",
+          "bytes": 79988,
+          "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+        },
+        {
+          "path": "assets/models/gun_rifle.glb",
+          "bytes": 133980,
+          "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+        },
+        {
+          "path": "assets/models/gun_scifi.glb",
+          "bytes": 91088,
+          "sha256": "066a677cf1a4d053eefcd94830151cdbb18374a575288c5d972c098b79d7b295"
+        },
+        {
+          "path": "assets/models/gun_shotgun.glb",
+          "bytes": 55352,
+          "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+        },
+        {
+          "path": "assets/models/gun_smg.glb",
+          "bytes": 70976,
+          "sha256": "69df22d1aa8603d66366d20c46755cca2a19e1cabe8c1db1b72edb491ae48699"
+        },
+        {
+          "path": "assets/models/gun_sniper.glb",
+          "bytes": 76652,
+          "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
+        },
+        {
+          "path": "assets/models/pine1-pilot.glb",
+          "bytes": 975832,
+          "sha256": "b93614db983257b990322b311bd6cfe43c1d1671aa388198d634c8385d0e33ae"
+        },
+        {
+          "path": "assets/models/pine1.glb",
+          "bytes": 2219996,
+          "sha256": "d5d7714406e11c7f6578adda7f4f1ec6f6fe1c514b1e97fda923d83845b028b2"
+        },
+        {
+          "path": "assets/models/pine2.glb",
+          "bytes": 2261060,
+          "sha256": "3a5db923999bd47281f1f38cf8451c1544acfad33d953892fa95ca74765be361"
+        },
+        {
+          "path": "assets/models/plant.glb",
+          "bytes": 685820,
+          "sha256": "133117ea9c4e6b35ec5085ba73cd66a43e6befe31885f68fda359fa504b75d2d"
+        },
+        {
+          "path": "assets/models/plant_big.glb",
+          "bytes": 698784,
+          "sha256": "3c34a8e45ce6ac51c0cbd46494bda431f5b3cc982d5810d673f2a9758089deed"
+        },
+        {
+          "path": "assets/models/rock1.glb",
+          "bytes": 1064792,
+          "sha256": "99881282aa8ee2bc89ac782911b90909c84e33d693c3a9c2ef5085f1d8214ffe"
+        },
+        {
+          "path": "assets/models/rock2.glb",
+          "bytes": 1060940,
+          "sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322"
+        },
+        {
+          "path": "assets/models/small_plant.glb",
+          "bytes": 14664,
+          "sha256": "0c12e3e9bcf540f428b646f6ed2d05b2546511a721cdd613c72a4828aea83c20"
+        },
+        {
+          "path": "assets/models/soldier-pilot.glb",
+          "bytes": 382628,
+          "sha256": "d527e681c31b70caa15d673aa25bd43ebe9c2b13ce1f179f547e28d63602bade"
+        },
+        {
+          "path": "assets/models/soldier.glb",
+          "bytes": 1333700,
+          "sha256": "06597e2cd20840eee8bed03790f32138e379ba3d6c7f61eb87e29f0c672d4d54"
+        },
+        {
+          "path": "assets/models/tallgrass.glb",
+          "bytes": 88020,
+          "sha256": "497f6303b662b2f65eea4f158d9f02d18a672d4f1422c7ba1df36be3be9caaa3"
+        },
+        {
+          "path": "assets/models/twisted1-pilot.glb",
+          "bytes": 1490792,
+          "sha256": "68b450a4a4b3e25e858544bbf7ae3ebfa54731cc7d9ffb30f12a8cc700cfcd14"
+        },
+        {
+          "path": "assets/models/twisted1.glb",
+          "bytes": 3089768,
+          "sha256": "b2fb1ec0bdb495b7dca7dbd213b0b5349e6da8d7b7143d62d8563820f2997d83"
+        },
+        {
+          "path": "assets/models/twisted2.glb",
+          "bytes": 3075984,
+          "sha256": "01c7f5b15d1df6485fd90ce050b015a2023d2717f8c7c535dd12a91cd8a81c73"
+        },
+        {
+          "path": "assets/models/zombie_a-pilot.glb",
+          "bytes": 475108,
+          "sha256": "2993bc22baac83bf8ee069a8dbe3f401a8cd069f1f52267c90af5dfdbb092142"
+        },
+        {
+          "path": "assets/models/zombie_a.glb",
+          "bytes": 981672,
+          "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
+        },
+        {
+          "path": "assets/models/zombie_anim-pilot.glb",
+          "bytes": 600920,
+          "sha256": "68956e1df5703a052066dd572b7121058189c3ddeae87b9ca8de6c0144e75153"
+        },
+        {
+          "path": "assets/models/zombie_anim.glb",
+          "bytes": 694500,
+          "sha256": "02d990c2e442855a7a524a75b51982dc07aec3ee44a48243d61988e125e75a60"
+        },
+        {
+          "path": "assets/models/zombie_b-pilot.glb",
+          "bytes": 233340,
+          "sha256": "4e0d9b466fe0f186f63eedd8de4086c02c1db4404afc270566856d498b9bd560"
+        },
+        {
+          "path": "assets/models/zombie_b.glb",
+          "bytes": 238624,
+          "sha256": "1cc73c5deff5bfab2ded571f53993afb6dce01baa86172ea5ab027900632bf4c"
+        },
+        {
+          "path": "assets/models/zombie_c-pilot.glb",
+          "bytes": 485396,
+          "sha256": "31be1e92e5ccd7c5a686c65fdbcee256146c90c6cec28820a20210141e3394be"
+        },
+        {
+          "path": "assets/models/zombie_c.glb",
+          "bytes": 681436,
+          "sha256": "a56b9e79cdf979363977c8252bf2d870061fce36a86595e9d90631ecd8687a1f"
+        },
+        {
+          "path": "audio/bgm.mp3",
+          "bytes": 6215608,
+          "sha256": "1d65838d6ade13f2f37c05fc3390b7108c030a76c266c7de1eb0338f2ee702af"
+        },
+        {
+          "path": "audio/emptyAmmoSfx.m4a",
+          "bytes": 26388,
+          "sha256": "5906ddb3b60d8e93875574f52e031d8117e4dd7fa6d308aac130f5a12cf7f8c5"
+        },
+        {
+          "path": "audio/reloadSfx.m4a",
+          "bytes": 25724,
+          "sha256": "2f9f53391d90ffa7a601ed4c2019fa6ebea3ad156a2d1f06c183483be8996638"
+        },
+        {
+          "path": "audio/shootSfx.m4a",
+          "bytes": 50101,
+          "sha256": "b47d859a60a0faa7ddee1d10a21add7e26c128b9faa2f9f5c6360b492d6d505b"
+        },
+        {
+          "path": "classic-2d.html",
+          "bytes": 93189,
+          "sha256": "17ba1f640d25493d0b7b45d41db1953397b469bb0e4e1c5bc7488a295c0d6902"
+        },
+        {
+          "path": "index.html",
+          "bytes": 61174,
+          "sha256": "59ae7550ebbf0cd3297568c63b69b9db9c2ae5fa0254af9814223762db5bee30"
+        },
+        {
+          "path": "js/ambient.js",
+          "bytes": 7445,
+          "sha256": "0d4d6c16df492d94681730c129bbab6dd259cda2acd9bacde60b85b5abe8cfd6"
+        },
+        {
+          "path": "js/assets.js",
+          "bytes": 7401,
+          "sha256": "8fc6fbc581394ba6c21e06e079178777805cf4727445fb3445310abc27712e60"
+        },
+        {
+          "path": "js/audio.js",
+          "bytes": 6786,
+          "sha256": "59f5817d42907b1e2e6b2a2f49deee3e705d6096e47f4e526944be8e63b7ae68"
+        },
+        {
+          "path": "js/cloud-core.js",
+          "bytes": 15993,
+          "sha256": "9f49c30bda32b459fce1de580c88e751a8c3fd2bc2525326d12e3e899c819b93"
+        },
+        {
+          "path": "js/cloud-runtime-config.js",
+          "bytes": 309,
+          "sha256": "99a9987fcf6ad67c0e7921cd982b163a453a7d06b1956a2c0bf8c0b7a7fb8127"
+        },
+        {
+          "path": "js/config.js",
+          "bytes": 6898,
+          "sha256": "56b72af9f6702b3cc7be0d8b7d673dd2009bce4efe8be19a82a96ea9bc54fa98"
+        },
+        {
+          "path": "js/device-diagnostics.js",
+          "bytes": 7351,
+          "sha256": "5f79aaa4e1b2c05ad16767f4c381e1de431227784e66448aa52c5c069c9ce2f8"
+        },
+        {
+          "path": "js/device.js",
+          "bytes": 8366,
+          "sha256": "f0fdaa889554dc2257472980d18ee8bdc86c3ca3693d455440d196aa73bc9653"
+        },
+        {
+          "path": "js/game.js",
+          "bytes": 147725,
+          "sha256": "422d9134346970605d0fcb25bd239dfeaddf7e113a1b3729637bd9204b488920"
+        },
+        {
+          "path": "js/graphics-profile.js",
+          "bytes": 2395,
+          "sha256": "4311d24aee4c7b3b1690b55078aae38b1cf79e9fb093c8df02d9b9f1331c5aa4"
+        },
+        {
+          "path": "js/helpers.js",
+          "bytes": 880,
+          "sha256": "d02ecab68b4a433571a1f68ae26612ccf82dc2ca21a25d40b562234da247b7f0"
+        },
+        {
+          "path": "js/input.js",
+          "bytes": 13450,
+          "sha256": "3521275f44242a95c70aefee31f7f3bd48d0720316e6f252987c33393737551d"
+        },
+        {
+          "path": "js/leaderboard.js",
+          "bytes": 1813,
+          "sha256": "9278986352d63d88cc7246492fe5f8a1206d0e47388baa97c530eefca43cdfb4"
+        },
+        {
+          "path": "js/main.js",
+          "bytes": 11139,
+          "sha256": "e714bdad9a677ec4e1a6f5d8adb77ae0ca572e184b226a9aac45fb349aba2c72"
+        },
+        {
+          "path": "js/math.js",
+          "bytes": 18216,
+          "sha256": "319c1cb0625020c852c600eeb91736d3fa88a27f2d6d23b4efe147c8705b35aa"
+        },
+        {
+          "path": "js/raycast-broadphase.js",
+          "bytes": 8642,
+          "sha256": "6b4577007db3f45349671a1ac119889ac9feb025f8d4f24131328018413381aa"
+        },
+        {
+          "path": "js/resource-lifecycle.js",
+          "bytes": 4467,
+          "sha256": "3528ff39f5861bae72addc8bd94e26a27aa3aa43f15213b95aa842366cd7747c"
+        },
+        {
+          "path": "js/runtime-performance.js",
+          "bytes": 9859,
+          "sha256": "a0c5fed561d04f955ef5c1b12e388b90f2cb95d5bf74929a2652e097a12ee472"
+        },
+        {
+          "path": "js/scenery-lod.js",
+          "bytes": 15116,
+          "sha256": "e2189f997a06c1ebd53f17d2b0069c92ccc278ca58b1b277dfe4f7a4a7ee63eb"
+        },
+        {
+          "path": "js/school.js",
+          "bytes": 13101,
+          "sha256": "49e2753809b7d56178c2f81dce1faba0f67eba41d8831f242751475fe63228d5"
+        },
+        {
+          "path": "js/static-batches.js",
+          "bytes": 7129,
+          "sha256": "ceb39ddb23144da21c1161f6f4777de7882371fa17552080ddb950636ba9a39f"
+        },
+        {
+          "path": "js/topics/expansion.js",
+          "bytes": 9971,
+          "sha256": "4998d114e208e39c3d76576f5483265b8fe32b75903cdd30f9c86d351d20a1a9"
+        },
+        {
+          "path": "js/topics/factorization.js",
+          "bytes": 18066,
+          "sha256": "24851ba5687f8ac029d1ddb9b644faee2135a9638411143992ccec426dc33bbf"
+        },
+        {
+          "path": "js/topics/indices.js",
+          "bytes": 14858,
+          "sha256": "5215ca55df44059f3171e83739e3534434e9aeb253d14a7375a586edd1393e05"
+        },
+        {
+          "path": "js/topics/rounding.js",
+          "bytes": 7358,
+          "sha256": "d692ec8cc1a665afd936ba70fd94d8e22cc505632d32889c4784efae679fd136"
+        },
+        {
+          "path": "js/tracer-pool.js",
+          "bytes": 4374,
+          "sha256": "216e881fd62c37a7d74d01d5b0cc66b9315e1c9bb65a3592e7939c3cd0338009"
+        }
+      ],
+      "artifact": [
+        {
+          "path": "404.html",
+          "bytes": 868,
+          "sha256": "c95edfd288658cbf2a64f153967ad0ec2138ea9a2fb04fb2331912367b19d69e"
+        },
+        {
+          "path": "assets/models/credits.txt",
+          "bytes": 4217,
+          "sha256": "8d4df776d844832047928b70a683b9ee04a7844f2496f7211048935e175225f4"
+        },
+        {
+          "path": "assets/models/grass1.glb",
+          "bytes": 767660,
+          "sha256": "f773f5f46c688673482c0a13db231b6fca5ab12279ab5d1def805ceccc1b5aef"
+        },
+        {
+          "path": "assets/models/gun_9mm.glb",
+          "bytes": 133928,
+          "sha256": "be431e9fa5b595f0f55c007dc82bad9c00fc930379dffc17a61204e45d3a7d22"
+        },
+        {
+          "path": "assets/models/gun_pistol.glb",
+          "bytes": 53776,
+          "sha256": "4622ab2909aa0f4e88b74a13f52f9e28183a6ff5fca5896fc7e98d44008f2148"
+        },
+        {
+          "path": "assets/models/gun_revolver.glb",
+          "bytes": 79988,
+          "sha256": "3e661102b0c277625559316b6d5b6762536e70ac2b071fb9ef0f5f96f4d22158"
+        },
+        {
+          "path": "assets/models/gun_rifle.glb",
+          "bytes": 133980,
+          "sha256": "a6b90047927c65d0026bb19b5d4625b5ed3270e4ea5e39619cc50f0770aa6259"
+        },
+        {
+          "path": "assets/models/gun_scifi.glb",
+          "bytes": 91088,
+          "sha256": "066a677cf1a4d053eefcd94830151cdbb18374a575288c5d972c098b79d7b295"
+        },
+        {
+          "path": "assets/models/gun_shotgun.glb",
+          "bytes": 55352,
+          "sha256": "128a0075192f82582e2e2acc363108cabcb32335086f16b1fa2f5e1186b2ff43"
+        },
+        {
+          "path": "assets/models/gun_smg.glb",
+          "bytes": 70976,
+          "sha256": "69df22d1aa8603d66366d20c46755cca2a19e1cabe8c1db1b72edb491ae48699"
+        },
+        {
+          "path": "assets/models/gun_sniper.glb",
+          "bytes": 76652,
+          "sha256": "a780e291a22babe8c3472ae9fd0c0f4b98f22382e25c7da3f5507a5761dffc5b"
+        },
+        {
+          "path": "assets/models/pine1-pilot.glb",
+          "bytes": 975832,
+          "sha256": "b93614db983257b990322b311bd6cfe43c1d1671aa388198d634c8385d0e33ae"
+        },
+        {
+          "path": "assets/models/pine1.glb",
+          "bytes": 2219996,
+          "sha256": "d5d7714406e11c7f6578adda7f4f1ec6f6fe1c514b1e97fda923d83845b028b2"
+        },
+        {
+          "path": "assets/models/pine2.glb",
+          "bytes": 2261060,
+          "sha256": "3a5db923999bd47281f1f38cf8451c1544acfad33d953892fa95ca74765be361"
+        },
+        {
+          "path": "assets/models/plant.glb",
+          "bytes": 685820,
+          "sha256": "133117ea9c4e6b35ec5085ba73cd66a43e6befe31885f68fda359fa504b75d2d"
+        },
+        {
+          "path": "assets/models/plant_big.glb",
+          "bytes": 698784,
+          "sha256": "3c34a8e45ce6ac51c0cbd46494bda431f5b3cc982d5810d673f2a9758089deed"
+        },
+        {
+          "path": "assets/models/rock1.glb",
+          "bytes": 1064792,
+          "sha256": "99881282aa8ee2bc89ac782911b90909c84e33d693c3a9c2ef5085f1d8214ffe"
+        },
+        {
+          "path": "assets/models/rock2.glb",
+          "bytes": 1060940,
+          "sha256": "c2ab966f16264b4e77de53b61a8a310028eb0a0a74ee40603dba7cf23ca3f322"
+        },
+        {
+          "path": "assets/models/small_plant.glb",
+          "bytes": 14664,
+          "sha256": "0c12e3e9bcf540f428b646f6ed2d05b2546511a721cdd613c72a4828aea83c20"
+        },
+        {
+          "path": "assets/models/soldier-pilot.glb",
+          "bytes": 382628,
+          "sha256": "d527e681c31b70caa15d673aa25bd43ebe9c2b13ce1f179f547e28d63602bade"
+        },
+        {
+          "path": "assets/models/soldier.glb",
+          "bytes": 1333700,
+          "sha256": "06597e2cd20840eee8bed03790f32138e379ba3d6c7f61eb87e29f0c672d4d54"
+        },
+        {
+          "path": "assets/models/tallgrass.glb",
+          "bytes": 88020,
+          "sha256": "497f6303b662b2f65eea4f158d9f02d18a672d4f1422c7ba1df36be3be9caaa3"
+        },
+        {
+          "path": "assets/models/twisted1-pilot.glb",
+          "bytes": 1490792,
+          "sha256": "68b450a4a4b3e25e858544bbf7ae3ebfa54731cc7d9ffb30f12a8cc700cfcd14"
+        },
+        {
+          "path": "assets/models/twisted1.glb",
+          "bytes": 3089768,
+          "sha256": "b2fb1ec0bdb495b7dca7dbd213b0b5349e6da8d7b7143d62d8563820f2997d83"
+        },
+        {
+          "path": "assets/models/twisted2.glb",
+          "bytes": 3075984,
+          "sha256": "01c7f5b15d1df6485fd90ce050b015a2023d2717f8c7c535dd12a91cd8a81c73"
+        },
+        {
+          "path": "assets/models/zombie_a-pilot.glb",
+          "bytes": 475108,
+          "sha256": "2993bc22baac83bf8ee069a8dbe3f401a8cd069f1f52267c90af5dfdbb092142"
+        },
+        {
+          "path": "assets/models/zombie_a.glb",
+          "bytes": 981672,
+          "sha256": "3afd2837b117f264afd037a350759b96d6f837fc9b381cca35cf6796b4bab09d"
+        },
+        {
+          "path": "assets/models/zombie_anim-pilot.glb",
+          "bytes": 600920,
+          "sha256": "68956e1df5703a052066dd572b7121058189c3ddeae87b9ca8de6c0144e75153"
+        },
+        {
+          "path": "assets/models/zombie_anim.glb",
+          "bytes": 694500,
+          "sha256": "02d990c2e442855a7a524a75b51982dc07aec3ee44a48243d61988e125e75a60"
+        },
+        {
+          "path": "assets/models/zombie_b-pilot.glb",
+          "bytes": 233340,
+          "sha256": "4e0d9b466fe0f186f63eedd8de4086c02c1db4404afc270566856d498b9bd560"
+        },
+        {
+          "path": "assets/models/zombie_b.glb",
+          "bytes": 238624,
+          "sha256": "1cc73c5deff5bfab2ded571f53993afb6dce01baa86172ea5ab027900632bf4c"
+        },
+        {
+          "path": "assets/models/zombie_c-pilot.glb",
+          "bytes": 485396,
+          "sha256": "31be1e92e5ccd7c5a686c65fdbcee256146c90c6cec28820a20210141e3394be"
+        },
+        {
+          "path": "assets/models/zombie_c.glb",
+          "bytes": 681436,
+          "sha256": "a56b9e79cdf979363977c8252bf2d870061fce36a86595e9d90631ecd8687a1f"
+        },
+        {
+          "path": "audio/bgm.mp3",
+          "bytes": 6215608,
+          "sha256": "1d65838d6ade13f2f37c05fc3390b7108c030a76c266c7de1eb0338f2ee702af"
+        },
+        {
+          "path": "audio/emptyAmmoSfx.m4a",
+          "bytes": 26388,
+          "sha256": "5906ddb3b60d8e93875574f52e031d8117e4dd7fa6d308aac130f5a12cf7f8c5"
+        },
+        {
+          "path": "audio/reloadSfx.m4a",
+          "bytes": 25724,
+          "sha256": "2f9f53391d90ffa7a601ed4c2019fa6ebea3ad156a2d1f06c183483be8996638"
+        },
+        {
+          "path": "audio/shootSfx.m4a",
+          "bytes": 50101,
+          "sha256": "b47d859a60a0faa7ddee1d10a21add7e26c128b9faa2f9f5c6360b492d6d505b"
+        },
+        {
+          "path": "classic-2d.html",
+          "bytes": 93739,
+          "sha256": "b16447ae9304ac0a479cd4171f0e314c3ab119e4882ba52357564ae00380045d"
+        },
+        {
+          "path": "index.html",
+          "bytes": 61661,
+          "sha256": "5fd3543da1c52e14c850434548553d4dca12e9e8d658abcde82927cc8e52d663"
+        },
+        {
+          "path": "js/ambient.js",
+          "bytes": 7445,
+          "sha256": "0d4d6c16df492d94681730c129bbab6dd259cda2acd9bacde60b85b5abe8cfd6"
+        },
+        {
+          "path": "js/assets.js",
+          "bytes": 7401,
+          "sha256": "8fc6fbc581394ba6c21e06e079178777805cf4727445fb3445310abc27712e60"
+        },
+        {
+          "path": "js/audio.js",
+          "bytes": 6786,
+          "sha256": "59f5817d42907b1e2e6b2a2f49deee3e705d6096e47f4e526944be8e63b7ae68"
+        },
+        {
+          "path": "js/cloud-core.js",
+          "bytes": 15993,
+          "sha256": "9f49c30bda32b459fce1de580c88e751a8c3fd2bc2525326d12e3e899c819b93"
+        },
+        {
+          "path": "js/cloud-runtime-config.js",
+          "bytes": 309,
+          "sha256": "99a9987fcf6ad67c0e7921cd982b163a453a7d06b1956a2c0bf8c0b7a7fb8127"
+        },
+        {
+          "path": "js/config.js",
+          "bytes": 6898,
+          "sha256": "56b72af9f6702b3cc7be0d8b7d673dd2009bce4efe8be19a82a96ea9bc54fa98"
+        },
+        {
+          "path": "js/device-diagnostics.js",
+          "bytes": 7351,
+          "sha256": "5f79aaa4e1b2c05ad16767f4c381e1de431227784e66448aa52c5c069c9ce2f8"
+        },
+        {
+          "path": "js/device.js",
+          "bytes": 8366,
+          "sha256": "f0fdaa889554dc2257472980d18ee8bdc86c3ca3693d455440d196aa73bc9653"
+        },
+        {
+          "path": "js/game.js",
+          "bytes": 147725,
+          "sha256": "422d9134346970605d0fcb25bd239dfeaddf7e113a1b3729637bd9204b488920"
+        },
+        {
+          "path": "js/graphics-profile.js",
+          "bytes": 2395,
+          "sha256": "4311d24aee4c7b3b1690b55078aae38b1cf79e9fb093c8df02d9b9f1331c5aa4"
+        },
+        {
+          "path": "js/helpers.js",
+          "bytes": 880,
+          "sha256": "d02ecab68b4a433571a1f68ae26612ccf82dc2ca21a25d40b562234da247b7f0"
+        },
+        {
+          "path": "js/input.js",
+          "bytes": 13450,
+          "sha256": "3521275f44242a95c70aefee31f7f3bd48d0720316e6f252987c33393737551d"
+        },
+        {
+          "path": "js/leaderboard.js",
+          "bytes": 1813,
+          "sha256": "9278986352d63d88cc7246492fe5f8a1206d0e47388baa97c530eefca43cdfb4"
+        },
+        {
+          "path": "js/main.js",
+          "bytes": 11139,
+          "sha256": "e714bdad9a677ec4e1a6f5d8adb77ae0ca572e184b226a9aac45fb349aba2c72"
+        },
+        {
+          "path": "js/math.js",
+          "bytes": 18216,
+          "sha256": "319c1cb0625020c852c600eeb91736d3fa88a27f2d6d23b4efe147c8705b35aa"
+        },
+        {
+          "path": "js/raycast-broadphase.js",
+          "bytes": 8642,
+          "sha256": "6b4577007db3f45349671a1ac119889ac9feb025f8d4f24131328018413381aa"
+        },
+        {
+          "path": "js/resource-lifecycle.js",
+          "bytes": 4467,
+          "sha256": "3528ff39f5861bae72addc8bd94e26a27aa3aa43f15213b95aa842366cd7747c"
+        },
+        {
+          "path": "js/runtime-performance.js",
+          "bytes": 9859,
+          "sha256": "a0c5fed561d04f955ef5c1b12e388b90f2cb95d5bf74929a2652e097a12ee472"
+        },
+        {
+          "path": "js/scenery-lod.js",
+          "bytes": 15116,
+          "sha256": "e2189f997a06c1ebd53f17d2b0069c92ccc278ca58b1b277dfe4f7a4a7ee63eb"
+        },
+        {
+          "path": "js/school.js",
+          "bytes": 13101,
+          "sha256": "49e2753809b7d56178c2f81dce1faba0f67eba41d8831f242751475fe63228d5"
+        },
+        {
+          "path": "js/static-batches.js",
+          "bytes": 7129,
+          "sha256": "ceb39ddb23144da21c1161f6f4777de7882371fa17552080ddb950636ba9a39f"
+        },
+        {
+          "path": "js/topics/expansion.js",
+          "bytes": 9971,
+          "sha256": "4998d114e208e39c3d76576f5483265b8fe32b75903cdd30f9c86d351d20a1a9"
+        },
+        {
+          "path": "js/topics/factorization.js",
+          "bytes": 18066,
+          "sha256": "24851ba5687f8ac029d1ddb9b644faee2135a9638411143992ccec426dc33bbf"
+        },
+        {
+          "path": "js/topics/indices.js",
+          "bytes": 14858,
+          "sha256": "5215ca55df44059f3171e83739e3534434e9aeb253d14a7375a586edd1393e05"
+        },
+        {
+          "path": "js/topics/rounding.js",
+          "bytes": 7358,
+          "sha256": "d692ec8cc1a665afd936ba70fd94d8e22cc505632d32889c4784efae679fd136"
+        },
+        {
+          "path": "js/tracer-pool.js",
+          "bytes": 4374,
+          "sha256": "216e881fd62c37a7d74d01d5b0cc66b9315e1c9bb65a3592e7939c3cd0338009"
+        },
+        {
+          "path": "js/device-staging.js",
+          "bytes": 3318,
+          "sha256": "c8b6931fa3f753df581227b39d0513d964a6d771604790fae07bb06ecfb6d76e"
+        }
+      ]
+    }
+  }
+}
