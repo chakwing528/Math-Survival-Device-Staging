@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "createdAt": "2026-10-02T03:43:26.700Z",
+  "createdAt": "2026-10-02T03:50:23.825Z",
   "purpose": "isolated-device-comparison",
   "cloudAccess": "disabled-by-adapter-and-CSP",
   "variants": {
@@ -466,13 +466,13 @@
         },
         {
           "path": "classic-2d.html",
-          "bytes": 93739,
-          "sha256": "b16447ae9304ac0a479cd4171f0e314c3ab119e4882ba52357564ae00380045d"
+          "bytes": 93745,
+          "sha256": "efe84ce50c31c4c5e5b4852c81d49d96dcb76a968d957b0b5280a0e4b953e500"
         },
         {
           "path": "index.html",
-          "bytes": 61652,
-          "sha256": "b576dcec0dcd84234b956c636550b4ada835ff91774752f327ac5a63c838f4d2"
+          "bytes": 61658,
+          "sha256": "9b97c295a593eefc6031fe0de94f13bea261aca841d98b28fcc00a39709d9749"
         },
         {
           "path": "js/ambient.js",
@@ -1118,13 +1118,13 @@
         },
         {
           "path": "classic-2d.html",
-          "bytes": 93739,
-          "sha256": "b16447ae9304ac0a479cd4171f0e314c3ab119e4882ba52357564ae00380045d"
+          "bytes": 93745,
+          "sha256": "efe84ce50c31c4c5e5b4852c81d49d96dcb76a968d957b0b5280a0e4b953e500"
         },
         {
           "path": "index.html",
-          "bytes": 61661,
-          "sha256": "5fd3543da1c52e14c850434548553d4dca12e9e8d658abcde82927cc8e52d663"
+          "bytes": 61667,
+          "sha256": "68f383f911c5bfe2bd25fa031151915acce3468887d7627f1bb98ce2c1496221"
         },
         {
           "path": "js/ambient.js",
