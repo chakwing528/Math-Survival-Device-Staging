@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-HK"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://fzupezohhjgspjhgdwcl.supabase.co; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Survival · 3D 平衡設定</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#182936;background:#fafcfc;margin:0}main{max-width:58rem;padding:clamp(1rem,4vw,3rem);margin:auto}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}h1{margin:0;font-size:clamp(1.6rem,4vw,2.3rem)}p,small{color:#425765}a{color:#075d61}fieldset{border:0;border-top:1px solid #bac9cc;margin:1.5rem 0;padding:1rem 0}legend{font-weight:700;padding-right:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:1rem}label{display:grid;gap:.25rem}input,button{font:inherit;border:1px solid #8a9da1;border-radius:.4rem;padding:.55rem .8rem;min-height:44px}input{width:100%;font-variant-numeric:tabular-nums}button{cursor:pointer;color:#182936;background:#eef2f2}button[type=submit]{background:#075d55;color:white;border-color:#075d55}button:disabled{cursor:default;opacity:.55}:focus-visible{outline:3px solid #097a8a;outline-offset:2px}.actions{justify-content:flex-start}output{display:block;min-height:1.6em;margin-top:.8rem}
+</style>
+<main><header><h1>3D 平衡設定</h1><a href="../balance-live/">開啟測試遊戲</a></header>
+<p>登入後可調整測試版設定；發布後，進行中的測試局亦會同步。</p>
+<section id="login"><label>管理員電郵<input type="email" required id="email" autocomplete="email"></label><button type="button" id="send-link">寄出登入連結</button><p role="status" id="auth-status"></p></section><button hidden type="button" id="logout">登出</button><form hidden><div id="fields"></div><div class="actions"><button type="submit">發布設定</button><button type="button" id="save">儲存草稿</button><button type="button" id="restore">回復上一版</button></div></form>
+<output id="message" role="status"></output></main>
+<script src="../balance-live/supabase.js"></script><script type="module" src="./admin.js"></script></html>
