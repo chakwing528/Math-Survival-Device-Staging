@@ -1,0 +1,18 @@
+// Local 3D experiment only. Values use the same raw units as the game.
+export function defaults() {
+  return { player: [5,5.5,5.5,6,6,6,6.5,6.5,6.5,6.5],
+    enemy: [0.6,0.8,1,1.15,1.8], supply: [8,5] };
+}
+export function valid(config) {
+  return !!config && Object.entries({player:[10,0.1,30],enemy:[5,0.1,10],supply:[2,1,300]})
+    .every(([key,[length,min,max]]) => Array.isArray(config[key]) && config[key].length === length &&
+      Array.from(config[key]).every(n => Number.isFinite(n) && n >= min && n <= max));
+}
+export function applyBalance(config, weapons, monsters, settings) {
+  if (!valid(config)) throw Error('無效的平衡設定');
+  Object.assign(settings,{basePlayerSpeed:config.player[0],lootBoxInterval:config.supply[0],ammoBoxInterval:config.supply[1]});
+  weapons.forEach((w,i) => Object.assign(w,{playerSpeed:config.player[i+1],damage:4+i*2,bullets:1,
+    fireRate:5,reloadAmmo:300,magCapacity:100,ammoBoxRefill:60}));
+  monsters.forEach((m,i) => Object.assign(m,{speed:config.enemy[i],hp:[8,16,30,50,100][i],count:1,
+    name:['木乃伊兵','狂暴木乃伊','沙漠石魔','劇毒巨妖','深淵領主 (Boss)'][i]}));
+}
