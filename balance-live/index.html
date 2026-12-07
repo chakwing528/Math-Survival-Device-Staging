@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://fzupezohhjgspjhgdwcl.supabase.co wss://fzupezohhjgspjhgdwcl.supabase.co blob: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; worker-src 'self' blob:; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://fzupezohhjgspjhgdwcl.supabase.co wss://fzupezohhjgspjhgdwcl.supabase.co blob:; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; worker-src 'self' blob:; form-action 'none'; base-uri 'self'; object-src 'none'">
     <meta charset="UTF-8"><base href="../batch3/candidate/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Math Survival · 即時平衡測試</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>window.MathJax={options:{enableMenu:false}};</script><script defer src="../../balance-live/vendor/mathjax-3.2.2/es5/tex-mml-chtml.js"></script>
 
     <!-- 全域工具函數 (題庫依賴，必須先載入) -->
     <script src="js/helpers.js?v=44"></script>
@@ -24,8 +24,8 @@
     <script src="../../balance-live/supabase.js"></script><script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "../../balance-live/vendor/three-0.160.0/build/three.module.min.js",
+            "three/addons/": "../../balance-live/vendor/three-0.160.0/examples/jsm/"
         }
     }
     </script>
@@ -895,13 +895,10 @@
                 "</div>";
             return;
         }
-        // 15 秒後仍未啟動 = CDN (three.js / MathJax) 載入失敗
-        window.__bootWatchdog = setTimeout(function() {
-            ls.innerHTML = "<div style='color:#ef4444; font-size:26px;'>❌ 遊戲引擎載入失敗</div>" +
-                "<div style='font-size:17px; color:#e2e8f0; margin-top:20px; line-height:2;'>" +
-                "無法從 CDN 載入 Three.js / MathJax。<br>" +
-                "請檢查網絡連線，或確認學校網絡沒有封鎖 cdn.jsdelivr.net，然後重新整理頁面。<br><br>" +
-                "</div>";
+        // A slow device isn't a failed engine. Keep the loading DOM usable.
+        window.__bootWatchdog = setTimeout(function () {
+            var sub = document.getElementById('loading-subtext');
+            if (sub) sub.textContent = '仍在載入遊戲檔案；如長時間沒有進度，請重新整理。';
         }, 15000);
     })();
     </script>
