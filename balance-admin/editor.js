@@ -1,5 +1,5 @@
 import {valid} from '../balance-live/local-balance.js';
-const form=document.querySelector('form'), message=document.querySelector('#message');
+const form=document.querySelector('#editor'), message=document.querySelector('#message');
 const inputs={},draftKey='math-survival.cloud-balance.draft.v1';
 let state;
 const groups=[
