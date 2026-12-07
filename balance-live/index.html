@@ -24,6 +24,7 @@
     <script src="../../balance-live/supabase.js"></script><script type="importmap">
     {
         "imports": {
+            "./js/game.js?v=44": "../../balance-live/wave-game.js",
             "three": "../../balance-live/vendor/three-0.160.0/build/three.module.min.js",
             "three/addons/": "../../balance-live/vendor/three-0.160.0/examples/jsm/"
         }
@@ -867,7 +868,9 @@
             font-size: 12px; font-weight: bold; z-index: 100; pointer-events: none;
         }
     </style>
-</head>
+<style>
+#hud-top-left #hud-monsters{width:max-content;max-width:100%;white-space:pre-line;line-height:1.4;padding:4px 8px;margin:0 0 5px;background:rgba(12,21,30,.88);color:white;font-size:14px;font-variant-numeric:tabular-nums;border-radius:3px}
+</style></head>
 <body>
 
     <div id="rotate-block">
@@ -1003,6 +1006,7 @@
         <!-- 左上：程度 + 擊殺信息 -->
         <div id="hud-top-left">
             <div id="hud-diff-tag"></div>
+            <div id="hud-monsters"></div>
             <div id="kill-feed"></div>
         </div>
 
@@ -1010,11 +1014,11 @@
         <div id="hud-top-right">
             <div id="minimap-wrap"><canvas id="minimap" width="170" height="170"></canvas></div>
             <div id="alive-panel">
-                <div class="stat-box"><div class="num" id="stat-left">0</div><div class="lbl">剩餘喪屍</div></div>
+                <div class="stat-box"><div class="num" id="stat-left">0</div><div class="lbl">場上怪獸</div></div>
                 <div class="stat-box gold"><div class="num" id="stat-kills">0</div><div class="lbl">擊殺</div></div>
             </div>
             <div id="zone-timer"></div>
-            <div id="hud-monsters"></div>
+            
         </div>
 
         <!-- 左下：能量條 + 血條 (PUBG Mobile 式) -->
