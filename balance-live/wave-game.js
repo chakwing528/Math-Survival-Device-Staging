@@ -1,6 +1,6 @@
 // Only balance-live imports this variant. The different query resolves the base
 // class without recursively matching the live page's exact import-map entry.
-import {Game as BaseGame} from '../batch3/candidate/js/game.js?v=44&base=waves';
+import {Game as BaseGame} from '../batch3/candidate/js/game-wave-phase.js?v=44';
 import {MONSTER_BASE,SETTINGS} from '../batch3/candidate/js/config.js?v=44';
 const counts=[10,8,6,3,1],defaults=[0,15,15,15,15];
 const times=v=>Array.isArray(v)&&v.length===5&&v.every(n=>Number.isInteger(n)&&n>=0&&n<=300)?[...v]:[...defaults];
