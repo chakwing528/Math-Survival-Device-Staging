@@ -8,6 +8,8 @@ export function createBalanceReceiver({weapons, monsters, settings, currentGame}
         if (!row || !Number.isSafeInteger(row.revision) || row.revision <= revision || !valid(row.active)) return false;
         const {player, enemy, supply} = row.active;
         const game = currentGame();
+        settings.waveDelays=[...(row.active.waves??[0,15,15,15,15])];
+        game?.setWaveDelays?.(settings.waveDelays);
         if (game) {
             // Preserve the fraction of each interval already elapsed, including
             // an already-due drop; the normal game loop still owns spawning.

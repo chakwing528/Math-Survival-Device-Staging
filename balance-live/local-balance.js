@@ -4,12 +4,13 @@ export function defaults() {
     enemy: [0.6,0.8,1,1.15,1.8], supply: [8,5] };
 }
 export function valid(config) {
-  return !!config && Object.entries({player:[10,0.1,30],enemy:[5,0.1,10],supply:[2,1,300]})
+  return !!config && (config.waves===undefined || (Array.isArray(config.waves)&&config.waves.length===5&&Array.from(config.waves).every(x=>Number.isInteger(x)&&x>=0&&x<=300))) && Object.entries({player:[10,0.1,30],enemy:[5,0.1,10],supply:[2,1,300]})
     .every(([key,[length,min,max]]) => Array.isArray(config[key]) && config[key].length === length &&
       Array.from(config[key]).every(n => Number.isFinite(n) && n >= min && n <= max));
 }
 export function applyBalance(config, weapons, monsters, settings) {
   if (!valid(config)) throw Error('無效的平衡設定');
+  settings.waveDelays=[...(config.waves??[0,15,15,15,15])];
   Object.assign(settings,{basePlayerSpeed:config.player[0],lootBoxInterval:config.supply[0],ammoBoxInterval:config.supply[1]});
   weapons.forEach((w,i) => Object.assign(w,{playerSpeed:config.player[i+1],damage:4+i*2,bullets:1,
     fireRate:5,reloadAmmo:300,magCapacity:100,ammoBoxRefill:60}));
