@@ -9,6 +9,8 @@ export function createBalanceReceiver({weapons, monsters, settings, currentGame}
         const {player, enemy, supply} = row.active;
         const game = currentGame();
         settings.waveDelays=[...(row.active.waves??[0,15,15,15,15])];
+        settings.waveCounts=[...(row.active.counts??[10,8,6,3,1])];settings.waveHp=[...(row.active.hp??[8,16,30,50,100])];
+        game?.setFutureWaves?.(settings.waveCounts,settings.waveHp);
         game?.setWaveDelays?.(settings.waveDelays);
         if (game) {
             // Preserve the fraction of each interval already elapsed, including

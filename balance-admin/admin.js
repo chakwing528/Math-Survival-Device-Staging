@@ -23,7 +23,7 @@ async function editor(){
    if(error)throw Error(error.code==='40001'?'版本已更新，請重新載入。':'未能發布，請核對設定及登入狀態。');
    return Array.isArray(data)?data[0]:data;
  };
- await import('./editor.js?v=waves2');
+ await import('./editor.js?v=waves3');
 }
 async function guard(fn,button){button.disabled=true;try{await fn();}catch{info('未能連線，請稍後再試。');}finally{button.disabled=false;}}
 $('#login').onsubmit=e=>{e.preventDefault();guard(async()=>{
