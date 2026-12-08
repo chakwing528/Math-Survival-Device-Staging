@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' blob:; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; worker-src 'self' blob:; form-action 'none'; base-uri 'self'; object-src 'none'">
+    <meta charset="UTF-8"><base href="../batch3/candidate/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Math Survival · 舊場對照 A</title>
+
+    <script>window.MathJax={options:{enableMenu:false}};</script><script defer src="../../balance-live/vendor/mathjax-3.2.2/es5/tex-mml-chtml.js"></script>
+
+    <!-- 全域工具函數 (題庫依賴，必須先載入) -->
+    <script src="js/helpers.js?v=44"></script>
+    <script src="js/topics/indices.js?v=44"></script>
+    <script src="js/topics/expansion.js?v=44"></script>
+    <script src="js/topics/factorization.js?v=44"></script>
+    <script src="js/topics/rounding.js?v=44"></script>
+    <script src="js/cloud-runtime-config.js?v=44"></script>
+    <script src="js/cloud-core.js?v=44"></script>
+<script src="js/device-staging.js"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "./js/input.js?v=44": "../../balance-live/fire-input.js",
+            "./js/game.js?v=44": "../../balance-live/wave-game.js",
+            "three": "../../balance-live/vendor/three-0.160.0/build/three.module.min.js",
+            "three/addons/": "../../balance-live/vendor/three-0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        :root {
+            --ui-viewport-width: 100vw;
+            --ui-viewport-height: 100vh;
+            --ui-viewport-left: 0px;
+            --ui-viewport-top: 0px;
+            --staging-banner-height: 0px;
+            --ui-overlay-top-inset: max(env(safe-area-inset-top), var(--staging-banner-height));
+        }
+        @supports (height: 100dvh) { :root { --ui-viewport-height: 100dvh; } }
+        html, body {
+            margin: 0; padding: 0; overflow: hidden;
+            width: 100%; height: 100%;
+            background-color: #0f172a;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none; -webkit-user-select: none;
+            overscroll-behavior: none;              /* 防手機下拉重新整理 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 觸控模式：全畫面唔准捲動 / 雙擊縮放，但輸入框仍要可以打字 */
+        body.mode-touch { touch-action: none; }
+        body.mode-touch input, body.mode-touch textarea { touch-action: auto; user-select: text; -webkit-user-select: text; }
+
+        #game-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #game-container canvas { display: block; }
+
+        /* ---------- 載入畫面 ---------- */
+        #loading-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #1e293b; display: flex; justify-content: center; align-items: center;
+            color: #fbbf24; font-size: 32px; font-weight: bold; z-index: 1000;
+            flex-direction: column; text-align: center; line-height: 1.5;
+        }
+
+        /* ---------- 請旋轉裝置 (只喺觸控模式 + 直屏出現) ---------- */
+        #rotate-block {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #0f172a; z-index: 999999;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: #fbbf24; text-align: center; padding: 20px; box-sizing: border-box;
+        }
+        #rotate-block .rot-icon {
+            font-size: 72px; margin: 0;
+            animation: rotHint 2s ease-in-out infinite;
+        }
+        @keyframes rotHint {
+            0%, 45%   { transform: rotate(0deg); }
+            60%, 100% { transform: rotate(90deg); }
+        }
+
+        /* ---------- 輸入模式分流 (P0 先建立鈎子，觸控 HUD 喺 P1 加) ---------- */
+        .touch-only { display: none; }
+        body.mode-touch .touch-only { display: block; }
+        body.mode-touch .desktop-only { display: none; }
+
+        /* Touch 選單必須以實際 CSS viewport 排版；iPhone 橫屏唔應顯示三欄桌面 UI。 */
+        body.mode-touch #start-menu {
+            flex-direction: column; gap: 8px; justify-content: center;
+            padding:
+                max(8px, env(safe-area-inset-top))
+                max(14px, env(safe-area-inset-right))
+                max(8px, env(safe-area-inset-bottom))
+                max(14px, env(safe-area-inset-left));
+        }
+        body.mode-touch .menu-center { width: 100%; gap: 6px !important; }
+        body.mode-touch #login-selection { gap: 8px !important; }
+        body.mode-touch .game-title { font-size: clamp(30px, 7.2vw, 42px); line-height: 0.98; }
+        body.mode-touch .title-sub {
+            font-size: 10px; letter-spacing: 4px; margin: 4px 0 8px 0;
+        }
+        body.mode-touch .menu-input,
+        body.mode-touch .diff-btn {
+            width: min(360px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 32px));
+        }
+        body.mode-touch .menu-input { padding: 10px 14px; font-size: 16px; min-height: 42px; }
+        body.mode-touch .diff-btn { padding: 9px 14px; font-size: 17px; line-height: 1.05; }
+        body.mode-touch .diff-btn small { font-size: 11px; margin-top: 3px; }
+        body.mode-touch #btn-next { margin-top: 2px !important; }
+        body.mode-touch #diff-selection { gap: 5px !important; }
+        body.mode-touch #diff-selection .game-title { font-size: 23px !important; }
+        body.mode-touch #diff-selection .title-sub { margin-bottom: 4px !important; }
+        body.mode-touch #btn-back-login { margin-top: 2px !important; padding: 8px !important; font-size: 14px !important; }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            body.mode-touch #start-menu { align-items: center; overflow-y: auto; }
+            body.mode-touch #login-selection > div:first-child { margin-top: 2px; }
+        }
+
+        /* ---------- 開始選單 (半透明 + 霓虹科技風，背後透出調暗環境場景) ---------- */
+        #start-menu {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 75% 55% at 50% 38%, rgba(34,211,238,0.08), transparent 70%),
+                radial-gradient(ellipse 90% 80% at 50% 125%, rgba(242,169,0,0.07), transparent 62%),
+                linear-gradient(168deg, rgba(6,10,20,0.32), rgba(10,20,40,0.4));
+            backdrop-filter: blur(1.5px) saturate(1.05); -webkit-backdrop-filter: blur(1.5px) saturate(1.05);
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.45);
+            display: none; flex-direction: row;
+            justify-content: center; align-items: center; z-index: 500; gap: 34px;
+            overflow-y: auto; padding: 24px; box-sizing: border-box;
+        }
+        /* 網格掃描質感 */
+        #start-menu::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(56,189,248,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56,189,248,0.045) 1px, transparent 1px);
+            background-size: 46px 46px;
+            -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 45%, #000 38%, transparent 85%);
+            mask-image: radial-gradient(ellipse 72% 68% at 50% 45%, #000 38%, transparent 85%);
+        }
+
+        .menu-panel {
+            position: relative;
+            background: linear-gradient(180deg, rgba(12,22,40,0.72), rgba(7,13,25,0.8));
+            backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+            padding: 26px 30px;
+            border: 1px solid rgba(56,189,248,0.55);
+            box-shadow: 0 0 24px rgba(34,211,238,0.22), 0 18px 55px rgba(0,0,0,0.55), inset 0 0 34px rgba(56,189,248,0.06);
+            display: flex; flex-direction: column; align-items: center;
+            text-shadow: 0 0 6px rgba(90,170,255,0.22);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+        /* 頂部霓虹橫條 */
+        .menu-panel::before {
+            content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 2px;
+            background: linear-gradient(90deg, transparent, #22d3ee 18%, #f2a900 82%, transparent);
+            box-shadow: 0 0 9px rgba(34,211,238,0.7);
+        }
+
+        /* 霓虹標題 (放大 + 發光脈動) */
+        .game-title {
+            font-size: 58px; font-weight: 900; margin: 0; letter-spacing: 2px;
+            text-align: center; line-height: 1.05;
+            background: linear-gradient(180deg, #f2fbff, #7fd0f5);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 10px rgba(120,210,255,0.75)) drop-shadow(0 0 26px rgba(34,211,238,0.5));
+            animation: titleGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(120,210,255,0.7)) drop-shadow(0 0 24px rgba(34,211,238,0.45)); }
+            50% { filter: drop-shadow(0 0 15px rgba(120,210,255,0.95)) drop-shadow(0 0 40px rgba(34,211,238,0.7)); }
+        }
+        .game-title .fps {
+            background: linear-gradient(180deg, #ffe89a, #f2a900);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .title-sub {
+            text-align: center; color: #7bb8dd; font-size: 14px; letter-spacing: 7px;
+            text-transform: uppercase; margin: 10px 0 24px 0; font-weight: 700;
+            text-shadow: 0 0 8px rgba(34,211,238,0.55);
+        }
+
+        /* 面板小標題 (放大 + 霓虹) */
+        .panel-head {
+            font-size: 21px; font-weight: 800; color: #eaf7ff; margin: 0 0 18px 0;
+            letter-spacing: 1px; display: flex; align-items: center; gap: 9px;
+            text-shadow: 0 0 9px rgba(34,211,238,0.7), 0 0 18px rgba(34,211,238,0.35);
+        }
+        .panel-head::before {
+            content: ''; width: 5px; height: 22px; border-radius: 2px;
+            background: linear-gradient(#22d3ee, #0ea5e9); box-shadow: 0 0 10px rgba(34,211,238,0.9);
+        }
+
+        /* 鍵帽 */
+        .key {
+            width: 44px; height: 44px;
+            background: linear-gradient(180deg, #f4f8fc, #c7d2df); color: #0f172a;
+            font-weight: 800; font-size: 20px;
+            display: flex; justify-content: center; align-items: center;
+            border-radius: 7px; border: 1px solid #ffffff; border-bottom: 4px solid #7c8ba1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5), inset 0 1px 0 #fff;
+        }
+
+        /* 輸入欄 (放大) */
+        .menu-input {
+            width: 320px; padding: 16px 18px; font-size: 19px; text-align: center;
+            border: 1px solid rgba(56,189,248,0.4); background: rgba(7,14,26,0.7); color: #eaf6ff;
+            box-sizing: border-box; letter-spacing: 1px; outline: none; transition: all 0.18s;
+            text-shadow: 0 0 6px rgba(120,200,255,0.4);
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+        .menu-input::placeholder { color: #6a8aa8; letter-spacing: 0; text-shadow: none; }
+        .menu-input:focus {
+            border-color: #22d3ee; background: rgba(12,24,44,0.9);
+            box-shadow: 0 0 0 2px rgba(34,211,238,0.2), 0 0 20px rgba(34,211,238,0.4);
+        }
+
+        /* 主按鈕 (金色霓虹發光，同結算畫面一致) */
+        .diff-btn {
+            position: relative; width: 320px; padding: 16px 20px; cursor: pointer;
+            font-size: 22px; font-weight: 800; letter-spacing: 2px; line-height: 1.2;
+            color: #ffe9a8; border: 1.5px solid #f2a900;
+            background: rgba(10,18,34,0.5); backdrop-filter: blur(4px);
+            clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+            text-shadow: 0 0 8px rgba(242,169,0,0.9), 0 0 16px rgba(242,169,0,0.5);
+            box-shadow: 0 0 16px rgba(242,169,0,0.4), inset 0 0 18px rgba(242,169,0,0.12);
+            transition: transform 0.12s, box-shadow 0.18s, background 0.18s;
+        }
+        .diff-btn:hover { background: rgba(242,169,0,0.16); transform: translateY(-1px); box-shadow: 0 0 26px rgba(242,169,0,0.7), inset 0 0 22px rgba(242,169,0,0.2); }
+        .diff-btn:active { transform: translateY(1px); }
+        .diff-btn small { font-size: 13px; font-weight: 600; display: block; margin-top: 5px; color: #d9c58c; letter-spacing: 0; text-shadow: none; }
+        .diff-btn small b { color: #ffd97a; }
+        .diff-btn.secondary {
+            color: #cfe0f0; border-color: #64809c;
+            text-shadow: 0 0 6px rgba(148,180,210,0.6);
+            box-shadow: 0 0 12px rgba(100,128,156,0.3), inset 0 0 14px rgba(100,128,156,0.1);
+        }
+        .diff-btn.secondary:hover { background: rgba(100,128,156,0.18); box-shadow: 0 0 20px rgba(100,128,156,0.5); }
+
+        /* 排行榜 (放大字體) */
+        .lb-box { width: 320px; max-height: 80vh; display: flex; flex-direction: column; }
+        .lb-list {
+            margin: 0; padding: 0; list-style-type: none;
+            font-weight: 700; font-size: 16px; color: #dbe9f7;
+            overflow-y: auto; flex: 1 1 auto; min-height: 0;
+        }
+        .lb-list::-webkit-scrollbar { width: 6px; }
+        .lb-list::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.4); border-radius: 3px; }
+        .lb-list li {
+            display: grid; grid-template-columns: 30px 38px 1fr 50px 34px;
+            gap: 6px; margin-bottom: 4px; padding: 8px 9px; align-items: center;
+            border-left: 3px solid transparent; border-radius: 0 4px 4px 0;
+            background: rgba(255,255,255,0.02);
+        }
+        .lb-list li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-list li span:first-child { color: #7d9ab6; font-weight: 800; }
+        /* 人名放大突出 */
+        .lb-list li span:nth-child(3) { font-size: 18px; font-weight: 800; color: #f0f6fc; }
+        .lb-list li span:nth-child(4) { color: #f2a900; text-align: right; font-size: 17px; }
+        .lb-list li:nth-child(1) { background: linear-gradient(90deg, rgba(255,215,0,0.16), transparent); border-left-color: #ffd700; }
+        .lb-list li:nth-child(1) span:first-child { color: #ffd700; }
+        .lb-list li:nth-child(2) { background: linear-gradient(90deg, rgba(203,213,225,0.14), transparent); border-left-color: #cbd5e1; }
+        .lb-list li:nth-child(2) span:first-child { color: #cbd5e1; }
+        .lb-list li:nth-child(3) { background: linear-gradient(90deg, rgba(224,160,96,0.14), transparent); border-left-color: #e0a060; }
+        .lb-list li:nth-child(3) span:first-child { color: #e0a060; }
+        .lb-list li.lb-me { background: linear-gradient(90deg, rgba(34,211,238,0.28), rgba(34,211,238,0.05)); border-left-color: #22d3ee; }
+        .my-rank-inner {
+            background: linear-gradient(180deg, rgba(242,169,0,0.22), rgba(242,169,0,0.08));
+            border: 1px solid rgba(242,169,0,0.6); border-radius: 4px;
+            padding: 9px; margin-bottom: 9px; color: #fff; text-align: center;
+        }
+
+        /* ---------- 數學題彈窗 ---------- */
+        #math-overlay {
+            box-sizing: border-box;
+            position: fixed; top: var(--ui-viewport-top); left: var(--ui-viewport-left);
+            width: var(--ui-viewport-width); height: var(--ui-viewport-height);
+            padding: calc(var(--ui-overlay-top-inset) + 8px) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+            background: rgba(0,0,0,0.85); z-index: 600; display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        .math-container {
+            box-sizing: border-box;
+            background: #1e293b; padding: 30px; border-radius: 12px;
+            border: 4px solid #38bdf8; width: 85%; max-width: 600px; max-height: 90%; overflow-y: auto;
+            text-align: center; color: white; box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        #math-timer-bg { width: 100%; height: 12px; background: #334155; margin-bottom: 20px; border-radius: 6px; overflow: hidden; }
+        #math-timer-bar { height: 100%; background: #4ade80; width: 100%; transition: width 0.1s linear, background-color 0.3s; }
+        .math-body { display: block; }
+        .math-question-pane, .math-answer-pane { min-width: 0; }
+        #math-question-content { font-size: 20px; margin-bottom: 25px; overflow-x: auto; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+        #math-hint { display: none; margin-top: 18px; padding: 14px; background: rgba(239,68,68,0.08); border: 2px solid rgba(239,68,68,0.5); border-radius: 10px; text-align: left; }
+        .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .mcq-btn {
+            background: #334155; border: 2px solid #64748b; padding: 15px;
+            border-radius: 8px; color: white; font-size: 20px; cursor: pointer;
+            transition: 0.2s; display: flex; align-items: center; justify-content: flex-start; gap: 15px;
+        }
+        .mcq-btn:hover { background: #475569; border-color: #fbbf24; }
+        .mcq-label { color: #fbbf24; font-weight: bold; font-size: 24px; }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            body.mode-touch #math-overlay {
+                padding:
+                    calc(var(--ui-overlay-top-inset) + 4px)
+                    max(10px, env(safe-area-inset-right))
+                    max(4px, env(safe-area-inset-bottom))
+                    max(10px, env(safe-area-inset-left));
+            }
+            body.mode-touch .math-container {
+                width: 100%; max-width: 850px; height: 100%; max-height: 390px;
+                padding: 8px 12px; border-width: 2px; border-radius: 8px; overflow: hidden;
+                display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+            }
+            body.mode-touch #math-header { margin: 0 0 4px !important; font-size: 18px; }
+            body.mode-touch #math-timer-bg { height: 8px; margin-bottom: 5px; }
+            body.mode-touch .math-body {
+                min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+                gap: 10px; align-items: stretch;
+            }
+            body.mode-touch .math-question-pane,
+            body.mode-touch .math-answer-pane {
+                min-height: 0; border-radius: 8px; background: rgba(15,23,42,0.38);
+            }
+            body.mode-touch .math-question-pane { display: flex; align-items: safe center; justify-content: safe center; padding: 8px; overflow: auto; touch-action: pan-x pan-y; }
+            body.mode-touch .math-answer-pane { display: flex; flex-direction: column; justify-content: safe center; padding: 6px 8px; overflow-y: auto; touch-action: pan-y; }
+            body.mode-touch .math-answer-pane > * { flex-shrink: 0; }
+            body.mode-touch #math-question-content {
+                width: 100%; font-size: 23px; line-height: 1.3; margin: 0; padding: 10px 6px; background: transparent;
+            }
+            body.mode-touch #math-options-container { gap: 5px !important; }
+            body.mode-touch .math-num-display {
+                box-sizing: border-box; width: min(300px, 100%) !important; min-height: 38px !important;
+                padding: 3px !important; font-size: 23px !important;
+            }
+            body.mode-touch .math-numpad {
+                grid-template-columns: repeat(6, 1fr) !important;
+                width: 100% !important; gap: 5px !important; margin-top: 0 !important;
+            }
+            body.mode-touch .math-key-btn {
+                min-height: 44px; padding: 3px !important; font-size: 18px !important;
+            }
+            body.mode-touch .math-submit-btn,
+            body.mode-touch .math-continue-btn {
+                min-height: 44px; padding: 7px 18px !important; font-size: 17px !important;
+            }
+            body.mode-touch .math-submit-btn { width: min(260px, 100%) !important; margin-top: 0 !important; }
+            body.mode-touch .mcq-btn { min-height: 48px; padding: 8px; font-size: 16px; }
+            body.mode-touch #math-hint { margin: 0 !important; padding: 8px !important; font-size: 14px; overflow-y: auto; }
+            body.mode-touch #math-hint .math-continue-btn { width: 100%; margin-top: 8px !important; }
+        }
+
+        /* ---------- PUBG 風格 HUD ---------- */
+        #hud { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; font-family: 'Segoe UI', 'Arial Narrow', sans-serif; }
+        .pubg-panel { background: rgba(0, 0, 0, 0.4); border-radius: 3px; }
+
+        /* 動態準星 (開槍/移動擴散，指住敵人變紅) */
+        #crosshair {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 0; height: 0;
+        }
+        #crosshair .ch {
+            position: absolute; background: rgba(255,255,255,0.95);
+            box-shadow: 0 0 2px rgba(0,0,0,0.9);
+            transition: background-color 0.08s;
+        }
+        #crosshair.on-target .ch { background: #ff3b30; box-shadow: 0 0 4px rgba(255,59,48,0.8); }
+        #crosshair .ch.t, #crosshair .ch.b { width: 2px; height: 9px; left: -1px; }
+        #crosshair .ch.l, #crosshair .ch.r { height: 2px; width: 9px; top: -1px; }
+        #crosshair .ch.dot { width: 3px; height: 3px; left: -1.5px; top: -1.5px; border-radius: 50%; }
+
+        /* 命中標記 */
+        #hitmarker {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 28px; font-weight: bold; color: white; opacity: 0;
+            transition: opacity 0.1s; text-shadow: 0 0 4px black;
+        }
+
+        /* 受擊方向指示器 (紅色弧形) */
+        #dmg-dir {
+            position: absolute; top: 50%; left: 50%; width: 220px; height: 220px;
+            transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.5s;
+        }
+        #dmg-dir::before {
+            content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 90px; height: 24px;
+            border-top: 5px solid rgba(220, 38, 38, 0.95);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            filter: drop-shadow(0 0 4px rgba(220,38,38,0.8));
+        }
+
+        /* 頂部羅盤 */
+        #compass-wrap {
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            width: 480px; text-align: center;
+        }
+        #compass { display: block; margin: 0 auto; }
+        #compass-caret { color: #f2a900; font-size: 13px; line-height: 6px; }
+
+        /* 左上：程度標籤 + 擊殺信息 (kill feed) */
+        #hud-top-left { position: absolute; top: 14px; left: 16px; }
+        #hud-diff-tag {
+            display: inline-block; padding: 4px 10px; margin-bottom: 8px;
+            background: rgba(0,0,0,0.45); border-left: 3px solid #f2a900;
+            font-size: 13px; font-weight: bold; color: #e5e5e5;
+        }
+        #kill-feed { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+        .kf-entry {
+            background: rgba(0,0,0,0.45); padding: 4px 10px; border-radius: 2px;
+            font-size: 14px; font-weight: bold; color: #e5e5e5;
+            transition: opacity 0.8s; opacity: 1;
+        }
+        .kf-entry b { color: #f2a900; }
+        .kf-entry.fade { opacity: 0; }
+
+        /* 右上：方形地圖 + 存活統計 (PUBG Mobile 式) */
+        #hud-top-right { position: absolute; top: 12px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        #alive-panel { display: flex; gap: 4px; }
+        .stat-box {
+            background: rgba(0,0,0,0.45); padding: 4px 12px; text-align: center; border-radius: 8px;
+        }
+        .stat-box .num { font-size: 20px; font-weight: bold; color: #fff; line-height: 1.1; }
+        .stat-box .lbl { font-size: 10px; color: #ccc; }
+        .stat-box.gold .num { color: #f2a900; }
+        #zone-timer {
+            background: rgba(0,0,0,0.45); padding: 4px 12px; border-radius: 8px;
+            font-size: 12px; font-weight: bold; color: #7dd3fc;
+        }
+        #hud-monsters { font-size: 11px; font-weight: bold; color: #ddd; background: rgba(0,0,0,0.4); padding: 3px 10px; border-radius: 8px; }
+        #minimap-wrap { border: 2px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.5); border-radius: 50%; overflow: hidden; }
+        #minimap { display: block; }
+
+        /* 左下：血條 + 能量條 (PUBG Mobile 式) */
+        #hud-health-wrap {
+            position: absolute; bottom: 22px; left: 20px;
+            width: 320px;
+        }
+        #boost-bg {
+            width: 100%; height: 8px; background: rgba(0,0,0,0.5); margin-bottom: 4px;
+            display: flex; gap: 2px; padding: 1px; box-sizing: border-box; border-radius: 5px; overflow: hidden;
+        }
+        .boost-seg { flex: 1; height: 100%; background: transparent; position: relative; overflow: hidden; }
+        .boost-seg .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #f2a900; }
+        #hud-hp-bg {
+            width: 100%; height: 20px; background: rgba(0,0,0,0.5);
+            padding: 2px; box-sizing: border-box; border-radius: 6px; overflow: hidden;
+        }
+        #hud-hp-fill { height: 100%; background: #ffffff; width: 100%; transition: width 0.15s, background-color 0.3s; border-radius: 4px; }
+        #hud-hp-text {
+            position: absolute; left: 12px; top: 14px;
+            font-size: 13px; font-weight: bold; color: #222; z-index: 2; pointer-events: none;
+        }
+
+        /* 右下：武器卡片 (PUBG Mobile 式，自動顯示武器庫) */
+        #hud-bottom-right {
+            position: absolute; right: 16px; bottom: 16px;
+            display: flex; align-items: flex-end; gap: 10px;
+        }
+        #ammo-panel { text-align: right; padding: 10px 14px; background: rgba(0,0,0,0.45); border-radius: 12px; }
+        #wep-icon { display: block; margin: 0 0 4px auto; }
+        #hud-wep { font-size: 13px; font-weight: bold; color: #f2a900; margin-bottom: 2px; }
+        #ammo-big { font-size: 38px; font-weight: bold; color: #fff; line-height: 1; text-shadow: 1px 1px 2px black; }
+        #ammo-big span { font-size: 18px; color: #aaa; }
+        #fire-mode { font-size: 10px; font-weight: bold; color: #bbb; letter-spacing: 2px; margin-top: 2px; }
+        #wep-pips { display: flex; gap: 3px; justify-content: flex-end; margin-top: 6px; }
+        .wep-pip { width: 14px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 2px; }
+        .wep-pip.on { background: #f2a900; }
+
+        /* 右側自動拾取通知 (PUBG Mobile 式) */
+        #loot-feed {
+            position: absolute; right: 16px; bottom: 200px;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+        }
+        .loot-entry {
+            background: rgba(0,0,0,0.55); padding: 5px 14px; border-radius: 16px;
+            font-size: 14px; font-weight: bold; color: #fff;
+            transition: opacity 0.6s; opacity: 1;
+        }
+        .loot-entry b { color: #f2a900; }
+        .loot-entry.fade { opacity: 0; }
+
+        /* 獲得新武器提示卡 (自動打開武器庫) */
+        #wep-toast {
+            display: none; position: absolute; bottom: 34%; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.65); border: 1px solid rgba(242,169,0,0.7); border-radius: 12px;
+            padding: 10px 24px; text-align: center;
+        }
+        #wep-toast .t1 { font-size: 13px; color: #ccc; }
+        #wep-toast .t2 { font-size: 20px; font-weight: bold; color: #f2a900; margin-top: 2px; }
+
+        /* 互動提示 (保留，自動拾取模式下隱藏) */
+        #interact-prompt {
+            display: none; position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.6); padding: 8px 18px; border-radius: 16px;
+            font-size: 17px; font-weight: bold; color: #fff;
+        }
+        #interact-prompt .fkey {
+            display: inline-block; background: #f2a900; color: #000; padding: 1px 9px;
+            border-radius: 3px; margin-right: 8px; font-size: 16px;
+        }
+
+        /* 首領血條 */
+        #boss-bar {
+            display: none; position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
+            width: 420px; text-align: center;
+        }
+        #boss-bar-label { font-size: 13px; font-weight: bold; color: #d8b4fe; text-shadow: 1px 1px 2px black; margin-bottom: 3px; }
+        #boss-bar-bg { width: 100%; height: 12px; background: rgba(0,0,0,0.6); border: 1px solid #a855f7; overflow: hidden; }
+        #boss-bar-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #d8b4fe); width: 100%; transition: width 0.2s; }
+
+        /* 訊息堆疊 */
+        #msg-stack {
+            position: absolute; top: 24%; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .hud-msg {
+            font-size: 19px; font-weight: bold; text-shadow: 2px 2px 3px black;
+            transition: opacity 0.6s; opacity: 1; white-space: nowrap;
+            background: rgba(0,0,0,0.35); padding: 3px 14px; border-radius: 3px;
+        }
+        .hud-msg.fade { opacity: 0; }
+
+        /* 連擊標籤 / 凍結標籤 */
+        #combo-tag {
+            display: none; position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%);
+            font-size: 15px; font-weight: bold; color: #f2a900; text-shadow: 1px 1px 3px black;
+        }
+        #freeze-tag {
+            display: none; position: absolute; top: 110px; left: 50%; transform: translateX(-50%);
+            font-size: 16px; font-weight: bold; text-shadow: 1px 1px 3px black;
+        }
+
+        /* 近距喪屍四邊警告 (紅色) */
+        .threat-edge {
+            position: absolute; opacity: 0; pointer-events: none;
+            transition: opacity 0.12s linear; z-index: 95;
+        }
+        #threat-top { top: 0; left: 0; width: 100%; height: 90px;
+            background: linear-gradient(to bottom, rgba(220,20,20,0.85), rgba(220,20,20,0)); }
+        #threat-bottom { bottom: 0; left: 0; width: 100%; height: 90px;
+            background: linear-gradient(to top, rgba(220,20,20,0.85), rgba(220,20,20,0)); }
+        #threat-left { top: 0; left: 0; width: 90px; height: 100%;
+            background: linear-gradient(to right, rgba(220,20,20,0.85), rgba(220,20,20,0)); }
+        #threat-right { top: 0; right: 0; width: 90px; height: 100%;
+            background: linear-gradient(to left, rgba(220,20,20,0.85), rgba(220,20,20,0)); }
+        .threat-arrow {
+            position: absolute; opacity: 0; pointer-events: none; z-index: 96;
+            font-size: 40px; color: #ff2020; text-shadow: 0 0 8px rgba(0,0,0,0.9);
+            transition: opacity 0.12s linear;
+        }
+        #threat-arrow-top { top: 8px; left: 50%; transform: translateX(-50%); }
+        #threat-arrow-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
+        #threat-arrow-left { left: 10px; top: 50%; transform: translateY(-50%); }
+        #threat-arrow-right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+        /* 受傷紅暈 */
+        #vignette {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 140px 50px rgba(220, 38, 38, 0.75);
+            opacity: 0; transition: opacity 0.25s; pointer-events: none;
+        }
+        /* 藍圈外中毒藍暈 */
+        #zone-vignette {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 160px 60px rgba(37, 99, 235, 0.6);
+            opacity: 0; transition: opacity 0.4s; pointer-events: none;
+        }
+
+        /* 首領警報紅閃 */
+        #boss-flash {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(220, 38, 38, 1); opacity: 0; pointer-events: none;
+        }
+
+        /* ---------- 點擊繼續 ---------- */
+        #resume-overlay {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.5); z-index: 550;
+            flex-direction: column; justify-content: center; align-items: center; cursor: pointer;
+        }
+        #resume-overlay div {
+            font-size: 30px; font-weight: bold; color: #fbbf24; text-shadow: 2px 2px 4px black;
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ---------- 暫停選單 ---------- */
+        #pause-menu {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.85); z-index: 560;
+            flex-direction: column; justify-content: center; align-items: center; gap: 15px;
+        }
+        #pause-menu h2 { color: #fbbf24; font-size: 34px; margin: 0 0 10px 0; }
+        .pause-row { display: flex; align-items: center; gap: 12px; width: 320px; color: #e2e8f0; font-weight: bold; }
+        .pause-row input[type=range] { flex: 1; }
+        #pause-menu button {
+            background: #3b82f6; color: white; border: 2px solid #94a3b8; padding: 12px;
+            font-size: 20px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 320px;
+        }
+        #pause-menu button:hover { background: #2563eb; }
+        #btn-quit { background: #64748b !important; }
+        #btn-quit:hover { background: #475569 !important; }
+        #btn-touch-pause {
+            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+            z-index: 120; width: 48px; height: 48px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.75); color: white;
+            background: rgba(15,23,42,0.72); font-size: 22px; pointer-events: auto;
+        }
+        #touch-controls { position: absolute; inset: 0; z-index: 130; pointer-events: none; }
+        #touch-move-zone {
+            position: absolute; left: 0; bottom: 0; width: 46%; height: 58%;
+            pointer-events: auto; touch-action: none;
+        }
+        #touch-move-base {
+            position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom));
+            width: 124px; height: 124px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.45);
+            background: radial-gradient(circle, rgba(56,189,248,0.18), rgba(15,23,42,0.42));
+            box-shadow: inset 0 0 24px rgba(0,0,0,0.35);
+        }
+        #touch-move-knob {
+            position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
+            margin: -29px 0 0 -29px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.8);
+            background: rgba(56,189,248,0.55); box-shadow: 0 0 15px rgba(56,189,248,0.4);
+            will-change: transform;
+        }
+        #touch-move-label {
+            position: absolute; left: max(56px, calc(env(safe-area-inset-left) + 32px));
+            bottom: max(4px, env(safe-area-inset-bottom)); color: rgba(255,255,255,0.7);
+            font-size: 11px; font-weight: 700; letter-spacing: 1px;
+        }
+        #touch-look-zone {
+            position: absolute; right: 0; top: 12%; width: 57%; height: 72%;
+            pointer-events: auto; touch-action: none;
+        }
+        #touch-actions {
+            position: absolute; right: max(18px, env(safe-area-inset-right));
+            bottom: max(22px, env(safe-area-inset-bottom));
+            width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; z-index: 2;
+        }
+        .touch-action-btn {
+            pointer-events: auto; touch-action: none; width: 58px; height: 58px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.68); background: rgba(15,23,42,0.72);
+            color: white; font-size: 12px; font-weight: 800; text-shadow: 1px 1px 2px #000;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.38);
+        }
+        .touch-action-btn.active { background: rgba(14,165,233,0.82); border-color: #bae6fd; }
+        #btn-touch-fire {
+            width: 82px; height: 82px;
+            background: rgba(220,38,38,0.68); font-size: 15px;
+        }
+        #btn-touch-fire.active { background: rgba(239,68,68,0.95); transform: scale(0.94); }
+        body.mode-touch #hud-health-wrap { width: min(220px, 34vw); bottom: 168px; }
+        body.mode-touch #hud-bottom-right { display: none; }
+
+        /* iPhone 橫屏 HUD：四角獨立縮放／移位，保留可點擊尺寸但避免互相覆蓋。 */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body.mode-touch #compass-wrap {
+                top: max(4px, env(safe-area-inset-top)); width: min(42vw, 360px);
+            }
+            body.mode-touch #compass { width: 100%; height: 26px; }
+            body.mode-touch #compass-caret { font-size: 10px; line-height: 3px; }
+            body.mode-touch #hud-top-left {
+                top: max(6px, env(safe-area-inset-top));
+                left: max(8px, env(safe-area-inset-left));
+                max-width: 31vw; transform: scale(0.82); transform-origin: top left;
+            }
+            body.mode-touch #hud-diff-tag { max-width: 31vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            body.mode-touch #hud-top-right {
+                top: max(6px, env(safe-area-inset-top));
+                right: max(8px, env(safe-area-inset-right));
+                transform: scale(0.68); transform-origin: top right;
+            }
+            body.mode-touch #boss-bar {
+                top: 48px; width: min(44vw, 340px);
+            }
+            body.mode-touch #boss-bar-bg { height: 8px; }
+            body.mode-touch #msg-stack { top: 19%; }
+            body.mode-touch .hud-msg { font-size: 13px; padding: 2px 8px; }
+            body.mode-touch #touch-move-base {
+                left: max(16px, env(safe-area-inset-left));
+                bottom: max(14px, env(safe-area-inset-bottom));
+                width: 104px; height: 104px;
+            }
+            body.mode-touch #touch-move-knob {
+                width: 50px; height: 50px; margin: -25px 0 0 -25px;
+            }
+            body.mode-touch #touch-move-label {
+                left: max(28px, calc(env(safe-area-inset-left) + 18px)); font-size: 10px;
+            }
+            body.mode-touch #touch-actions {
+                right: max(12px, env(safe-area-inset-right));
+                bottom: max(14px, env(safe-area-inset-bottom));
+                width: 76px; height: 76px;
+            }
+            body.mode-touch .touch-action-btn { width: 52px; height: 52px; font-size: 11px; }
+            body.mode-touch #btn-touch-fire { width: 76px; height: 76px; font-size: 14px; }
+            body.mode-touch #btn-touch-pause {
+                top: max(5px, env(safe-area-inset-top)); width: 42px; height: 42px; font-size: 18px;
+            }
+            body.mode-touch #hud-health-wrap {
+                left: max(16px, env(safe-area-inset-left)); bottom: 126px; width: min(168px, 25vw);
+            }
+            body.mode-touch #loot-feed {
+                right: max(100px, calc(env(safe-area-inset-right) + 92px)); bottom: 96px;
+                transform: scale(0.78); transform-origin: bottom right;
+            }
+            body.mode-touch #wep-toast { bottom: 27%; transform: translateX(-50%) scale(0.82); }
+        }
+
+        #perf-debug {
+            display: none; position: absolute; z-index: 145; left: 50%; bottom: 6px;
+            transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+            padding: 3px 7px; border-radius: 4px; background: rgba(2,6,23,0.78);
+            color: #a7f3d0; font: 600 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* ---------- 遊戲結束 (半透明 + 霓虹燈科技風) ---------- */
+        #gameover-overlay {
+            display: none; position: fixed; top: var(--ui-viewport-top); left: var(--ui-viewport-left);
+            width: var(--ui-viewport-width); height: var(--ui-viewport-height); z-index: 700;
+            /* 保留背後遊戲畫面，只輕微調暗 */
+            background:
+                radial-gradient(ellipse 80% 70% at 50% 45%, rgba(8,14,26,0.28), rgba(6,10,20,0.6) 82%),
+                linear-gradient(168deg, rgba(6,10,20,0.34), rgba(10,20,40,0.44));
+            backdrop-filter: blur(2px) saturate(1.1); -webkit-backdrop-filter: blur(2px) saturate(1.1);
+            flex-direction: column; justify-content: center; align-items: center; gap: 22px;
+            overflow-y: auto; padding: calc(var(--ui-overlay-top-inset) + 30px) max(20px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); box-sizing: border-box;
+        }
+        #gameover-overlay::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px);
+            background-size: 46px 46px;
+            -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 42%, #000 38%, transparent 85%);
+            mask-image: radial-gradient(ellipse 72% 68% at 50% 42%, #000 38%, transparent 85%);
+        }
+        #gameover-scroll, .gameover-actions { display: contents; }
+        #gameover-scroll > *, .gameover-actions > * { position: relative; z-index: 1; }
+        .go-report-heading { color: #38bdf8; font-weight: 800; font-size: 23px; margin-bottom: 10px; letter-spacing: 1px; }
+
+        /* Keep actions outside the scrollable report, even with browser bars open. */
+        body.mode-touch #gameover-overlay {
+            justify-content: flex-start; gap: 8px; overflow: hidden;
+            padding: calc(var(--ui-overlay-top-inset) + 6px) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        }
+        body.mode-touch #gameover-scroll {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            position: relative; z-index: 1; width: 100%; min-height: 0; flex: 1 1 auto;
+            box-sizing: border-box; overflow-y: auto; overflow-x: hidden;
+            touch-action: pan-y; overscroll-behavior: contain; padding: 2px 3px 6px;
+        }
+        body.mode-touch #gameover-scroll > * { flex-shrink: 0; max-width: 100%; }
+        body.mode-touch .gameover-actions {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+            position: relative; z-index: 1; width: min(680px, 100%); flex: 0 0 auto;
+        }
+        body.mode-touch #go-title { font-size: clamp(24px, 4vw, 32px); letter-spacing: 1px; }
+        body.mode-touch #go-detail { font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+        body.mode-touch #go-report { box-sizing: border-box; width: min(620px, 100%); padding: 9px 14px; font-size: 14px; line-height: 1.45; }
+        body.mode-touch .go-report-heading { font-size: 18px; margin-bottom: 6px; }
+        body.mode-touch #gameover-overlay button { box-sizing: border-box; width: min(330px, 100%); min-height: 44px; padding: 9px; font-size: 15px; letter-spacing: 0.5px; }
+        body.mode-touch .gameover-actions button { width: 100% !important; }
+        body.mode-touch #go-lb-box { box-sizing: border-box; width: min(520px, 100%) !important; max-height: none; overflow: visible; }
+        body.mode-touch .math-container { touch-action: pan-y; }
+        @media (orientation: portrait) {
+            body.mode-touch .gameover-actions { grid-template-columns: 1fr; }
+        }
+
+        /* 霓虹燈標題 (發光脈動) */
+        #go-title {
+            font-size: 68px; font-weight: 900; margin: 0; letter-spacing: 3px; text-align: center;
+            line-height: 1.1;
+            animation: neonPulse 1.8s ease-in-out infinite;
+        }
+        /* 勝利：金色霓虹 */
+        #go-title.win {
+            color: #fff6d8;
+            text-shadow: 0 0 7px #ffdd8a, 0 0 16px #f2a900, 0 0 32px #f2a900, 0 0 60px rgba(242,169,0,0.6);
+        }
+        /* 死亡：紅色霓虹 */
+        #go-title.dead {
+            color: #ffe0e0;
+            text-shadow: 0 0 7px #ff6b6b, 0 0 16px #ef4444, 0 0 32px #ef4444, 0 0 60px rgba(239,68,68,0.6);
+        }
+        @keyframes neonPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.82; }
+        }
+        #go-detail {
+            font-size: 26px; text-align: center; line-height: 1.9; color: #d8ecff; font-weight: 700;
+            text-shadow: 0 0 6px rgba(120,200,255,0.55), 0 0 14px rgba(56,189,248,0.35);
+        }
+        #go-detail span { font-weight: 900; }
+
+        /* 學習報告卡 (霓虹邊框) */
+        #go-report {
+            display: none; position: relative;
+            background: linear-gradient(180deg, rgba(12,22,40,0.72), rgba(7,13,25,0.8));
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(56,189,248,0.6);
+            padding: 22px 30px; max-width: 560px; text-align: left;
+            font-size: 20px; line-height: 1.9; color: #d8ecff;
+            text-shadow: 0 0 5px rgba(90,180,255,0.4);
+            clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+            box-shadow: 0 0 22px rgba(34,211,238,0.28), 0 18px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(56,189,248,0.07);
+        }
+        #go-report::before {
+            content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 2px;
+            background: linear-gradient(90deg, transparent, #22d3ee 20%, #f2a900 80%, transparent);
+            box-shadow: 0 0 9px rgba(34,211,238,0.7);
+        }
+
+        /* 按鈕 (沿用選單金色戰術風) */
+        /* 霓虹發光按鈕 (深色底 + 霓虹邊框光暈) */
+        #gameover-overlay button {
+            position: relative; width: 360px; padding: 17px; cursor: pointer;
+            font-size: 22px; font-weight: 800; letter-spacing: 2px; border: 1.5px solid;
+            background: rgba(10,18,34,0.55); backdrop-filter: blur(4px);
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: transform 0.12s, box-shadow 0.18s, filter 0.18s, background 0.18s;
+        }
+        #gameover-overlay button:active { transform: translateY(1px); }
+        /* 上傳成績：金色霓虹 (主要) */
+        #btn-submit-score {
+            color: #ffe9a8 !important; border-color: #f2a900 !important;
+            text-shadow: 0 0 8px rgba(242,169,0,0.9), 0 0 16px rgba(242,169,0,0.5);
+            box-shadow: 0 0 16px rgba(242,169,0,0.4), inset 0 0 18px rgba(242,169,0,0.12);
+        }
+        #btn-submit-score:hover { background: rgba(242,169,0,0.16); transform: translateY(-1px); box-shadow: 0 0 26px rgba(242,169,0,0.7), inset 0 0 22px rgba(242,169,0,0.2); }
+        /* 再玩一次：青藍霓虹 */
+        #btn-play-again {
+            color: #bfefff !important; border-color: #22d3ee !important;
+            text-shadow: 0 0 8px rgba(34,211,238,0.9), 0 0 16px rgba(34,211,238,0.5);
+            box-shadow: 0 0 16px rgba(34,211,238,0.4), inset 0 0 18px rgba(34,211,238,0.12);
+        }
+        #btn-play-again:hover { background: rgba(34,211,238,0.16); transform: translateY(-1px); box-shadow: 0 0 26px rgba(34,211,238,0.7), inset 0 0 22px rgba(34,211,238,0.2); }
+        /* 返回主選單：灰藍霓虹 (次要) */
+        #btn-go-menu {
+            color: #cfe0f0 !important; border-color: #64809c !important;
+            text-shadow: 0 0 6px rgba(148,180,210,0.6);
+            box-shadow: 0 0 12px rgba(100,128,156,0.3), inset 0 0 14px rgba(100,128,156,0.1);
+        }
+        #btn-go-menu:hover { background: rgba(100,128,156,0.18); transform: translateY(-1px); box-shadow: 0 0 20px rgba(100,128,156,0.5); }
+
+        #go-lb-box {
+            display: none; width: 400px; max-height: 34vh; overflow: hidden;
+            background: linear-gradient(180deg, rgba(12,22,40,0.72), rgba(7,13,25,0.8));
+            border: 1px solid rgba(56,189,248,0.6); padding: 16px 18px;
+            box-shadow: 0 0 22px rgba(34,211,238,0.25);
+            clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+        }
+        #go-lb-box { width: 460px !important; }
+        #go-lb-box .lb-list { max-height: 26vh; font-size: 16px; }
+        #go-lb-box .lb-list li { grid-template-columns: 34px 44px 1fr 56px 38px; padding: 8px 10px; }
+
+        #version-tag {
+            position: absolute; bottom: 5px; right: 10px; color: rgba(255,255,255, 0.3);
+            font-size: 12px; font-weight: bold; z-index: 100; pointer-events: none;
+        }
+    </style>
+<style>
+#hud-top-left #hud-monsters{width:max-content;max-width:100%;white-space:pre-line;line-height:1.4;padding:4px 8px;margin:0 0 5px;background:rgba(12,21,30,.88);color:white;font-size:14px;font-variant-numeric:tabular-nums;border-radius:3px}
+</style></head>
+<body>
+
+    <div id="rotate-block">
+        <p class="rot-icon">📱</p>
+        <p style="margin: 22px 0 0 0; font-size: 26px; font-weight: bold;">請將裝置打橫</p>
+        <p style="margin: 12px 0 0 0; font-size: 16px; color: #cbd5e1;">本遊戲需要橫向畫面遊玩</p>
+    </div>
+
+    <div id="loading-screen">
+        <div>連接伺服器並載入數據中...</div>
+        <div id="loading-subtext" style="font-size: 16px; color: #94a3b8; margin-top: 15px;">(正在準備舊場對照 A)</div>
+    </div>
+
+    <script>
+    // 直接雙擊開啟 (file://) 會令 ES Modules 無法載入，即時顯示指示
+    (function() {
+        var ls = document.getElementById('loading-screen');
+        if (location.protocol === 'file:') {
+            ls.innerHTML = "<div style='color:#ef4444; font-size:26px;'>⚠️ 不能直接雙擊開啟此檔案</div>" +
+                "<div style='font-size:17px; color:#e2e8f0; margin-top:20px; line-height:2;'>" +
+                "FPS 版需要經 HTTP 伺服器開啟，請選擇其中一種方法：<br><br>" +
+                "1️⃣ 上載到 <b style='color:#fbbf24;'>GitHub Pages</b> 後經網址開啟<br>" +
+                "2️⃣ 本機測試：在遊戲資料夾開 CMD 執行 <b style='color:#fbbf24;'>python -m http.server 8000</b><br>" +
+                "然後瀏覽器開 <b style='color:#fbbf24;'>http://localhost:8000</b><br><br>" +
+                "</div>";
+            return;
+        }
+        // A slow device isn't a failed engine. Keep the loading DOM usable.
+        window.__bootWatchdog = setTimeout(function () {
+            var sub = document.getElementById('loading-subtext');
+            if (sub) sub.textContent = '仍在載入遊戲檔案；如長時間沒有進度，請重新整理。';
+        }, 15000);
+    })();
+    </script>
+
+    <!-- 3D 畫布容器 -->
+    <div id="game-container"></div>
+
+    <!-- ===================== 開始選單 ===================== -->
+    <div id="start-menu">
+        <div class="menu-panel desktop-only">
+            <div class="panel-head">⌨️ 操作指引</div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 22px;">
+                <div class="key">W</div>
+                <div style="display: flex; gap: 6px;">
+                    <div class="key">A</div><div class="key">S</div><div class="key">D</div>
+                </div>
+            </div>
+            <div style="text-align: left; color: #cfe0f0; font-size: 16px; line-height: 2;">
+                <b style="color:#fbbf24;">W A S D</b> ：前後左右移動<br>
+                <b style="color:#38bdf8;">🖱️ 滑鼠</b> ：轉動視角　<b style="color:#ef4444;">左鍵</b> ：射擊<br>
+                <b style="color:#a78bfa;">右鍵 (按住)</b> ：開鏡瞄準<br>
+                <b style="color:#f97316;">Shift (按住)</b> ：疾跑 (跑步時不能開槍)<br>
+                <b style="color:#4ade80;">R</b> ：換彈　<b style="color:#22d3ee;">V</b> ：切換視角　<b style="color:#cbd5e1;">Esc</b> ：暫停<br>
+                <span style="display:block; margin-top:12px; padding-top:12px; border-top:1px solid rgba(56,189,248,0.18); font-size: 13px; color: #8fa8c0;">📦 行近空投 (金色光柱) 自動開啟，答數學題升級武器<br>🔫 行過彈藥箱 (淡藍光柱) 自動補子彈<br>⚠️ 四面圍牆會不斷收窄，戰場逐漸縮細！</span>
+            </div>
+        </div>
+
+        <div class="menu-center" style="display:flex; flex-direction:column; align-items:center; gap:12px; z-index:1;">
+            <div id="login-selection" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+                <div>
+                    <h1 class="game-title">MATH SURVIVAL <span class="fps">FPS</span></h1>
+                    <div class="title-sub">Zombie&nbsp;·&nbsp;Battle&nbsp;·&nbsp;Royale</div>
+                </div>
+                <input type="text" id="login-class" class="menu-input" placeholder="班別 (例: 1A) ＊必填">
+                <input type="text" id="login-sid" class="menu-input" placeholder="學號 (例: 01) ＊必填">
+                <button class="diff-btn" id="btn-next" style="margin-top: 8px;">▶　進入戰場</button>
+                
+            </div>
+
+            <div id="diff-selection" style="display:none; flex-direction:column; align-items:center; gap:10px;">
+                <h1 class="game-title" style="font-size:28px;">選擇作戰難度</h1>
+                <div class="title-sub" style="margin-bottom:14px;">難度越高　分數倍率越大</div>
+                <button class="diff-btn" data-level="1">程度 1<small>10-50 整數加減運算　<b>(分數 x1.0)</b></small></button>
+                <button class="diff-btn" data-level="2">程度 2<small>整數四則混合運算　<b>(分數 x1.2)</b></small></button>
+                <button class="diff-btn" data-level="3">程度 3<small>加減混合 及 基礎指數　<b>(分數 x1.4)</b></small></button>
+                <button class="diff-btn" data-level="4">程度 4<small>捨入/展開/因式/指數 (基礎)　<b>(分數 x1.6)</b></small></button>
+                <button class="diff-btn" data-level="5">程度 5<small>捨入/展開/因式/指數 (進階)　<b>(分數 x1.8)</b></small></button>
+                <button class="diff-btn secondary" id="btn-back-login" style="margin-top: 8px; font-size: 16px; padding: 11px;">◀ 返回修改資料</button>
+            </div>
+        </div>
+
+        <div class="menu-panel lb-box desktop-only">
+            <div class="panel-head">🏆 總排行榜</div>
+            <ol id="menu-lb-list" class="lb-list"><li style="grid-template-columns:1fr; text-align:center; color:#8fa8c0;">載入排行榜中...</li></ol>
+        </div>
+    </div>
+
+    <!-- ===================== 數學題彈窗 ===================== -->
+    <div id="math-overlay" aria-hidden="true">
+        <div id="math-container" class="math-container">
+            <h2 id="math-header" style="margin-top: 0;"></h2>
+            <div id="math-timer-bg"><div id="math-timer-bar"></div></div>
+            <div class="math-body">
+                <section class="math-question-pane" aria-label="題目"><div id="math-question-content"></div></section>
+                <section class="math-answer-pane" aria-label="答案及選項">
+                    <div class="mcq-options" id="math-options-container"></div>
+                    <div id="math-hint"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== PUBG 風格 HUD ===================== -->
+    <div id="hud">
+        <div id="vignette"></div>
+        <div id="zone-vignette"></div>
+        <div id="boss-flash"></div>
+        <div id="crosshair">
+            <div class="ch t"></div><div class="ch b"></div>
+            <div class="ch l"></div><div class="ch r"></div>
+            <div class="ch dot"></div>
+        </div>
+        <div id="hitmarker">✕</div>
+        <div id="dmg-dir"></div>
+
+        <!-- 近距喪屍四邊紅色警告 -->
+        <div class="threat-edge" id="threat-top"></div>
+        <div class="threat-edge" id="threat-bottom"></div>
+        <div class="threat-edge" id="threat-left"></div>
+        <div class="threat-edge" id="threat-right"></div>
+        <div class="threat-arrow" id="threat-arrow-top">▲</div>
+        <div class="threat-arrow" id="threat-arrow-bottom">▼</div>
+        <div class="threat-arrow" id="threat-arrow-left">◀</div>
+        <div class="threat-arrow" id="threat-arrow-right">▶</div>
+
+        <!-- 頂部羅盤 -->
+        <div id="compass-wrap">
+            <canvas id="compass" width="480" height="34"></canvas>
+            <div id="compass-caret">▲</div>
+        </div>
+
+        <!-- 左上：程度 + 擊殺信息 -->
+        <div id="hud-top-left">
+            <div id="hud-diff-tag"></div>
+            <div id="hud-monsters"></div>
+            <div id="kill-feed"></div>
+        </div>
+
+        <!-- 右上：方形地圖 + 統計 + 藍圈計時 (PUBG Mobile 式) -->
+        <div id="hud-top-right">
+            <div id="minimap-wrap"><canvas id="minimap" width="170" height="170"></canvas></div>
+            <div id="alive-panel">
+                <div class="stat-box"><div class="num" id="stat-left">0</div><div class="lbl">場上怪獸</div></div>
+                <div class="stat-box gold"><div class="num" id="stat-kills">0</div><div class="lbl">擊殺</div></div>
+            </div>
+            <div id="zone-timer"></div>
+            
+        </div>
+
+        <!-- 左下：能量條 + 血條 (PUBG Mobile 式) -->
+        <div id="hud-health-wrap">
+            <div id="boost-bg">
+                <div class="boost-seg"><div class="fill"></div></div>
+                <div class="boost-seg"><div class="fill"></div></div>
+                <div class="boost-seg"><div class="fill"></div></div>
+                <div class="boost-seg"><div class="fill"></div></div>
+            </div>
+            <div id="hud-hp-bg" style="position:relative;">
+                <div id="hud-hp-fill"></div>
+                <div id="hud-hp-text">100</div>
+            </div>
+        </div>
+
+        <!-- 右下：武器卡片 (自動顯示武器庫) -->
+        <div id="hud-bottom-right">
+            <div id="ammo-panel">
+                <canvas id="wep-icon" width="130" height="46"></canvas>
+                <div id="hud-wep">空手</div>
+                <div id="ammo-big">--<span> / --</span></div>
+                <div id="fire-mode">AUTO 自動</div>
+                <div id="wep-pips"></div>
+            </div>
+        </div>
+
+        <!-- 右側自動拾取通知 -->
+        <div id="loot-feed"></div>
+
+        <!-- 獲得新武器提示卡 -->
+        <div id="wep-toast"><div class="t1">🔓 自動裝備新武器</div><div class="t2" id="wep-toast-name"></div></div>
+
+        <!-- 互動提示 (自動拾取模式下不顯示) -->
+        <div id="interact-prompt"><span class="fkey">F</span><span id="interact-text">開啟補給箱</span></div>
+
+        <div id="boss-bar">
+            <div id="boss-bar-label">🧟 喪屍王</div>
+            <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
+        </div>
+
+        <div id="msg-stack"></div>
+        <div id="combo-tag"></div>
+        <div id="freeze-tag"></div>
+        <div id="perf-debug" aria-hidden="true"></div>
+        <div id="touch-controls" class="touch-only">
+            <div id="touch-move-zone" aria-label="虛擬移動搖桿">
+                <div id="touch-move-base"><div id="touch-move-knob"></div></div>
+                <div id="touch-move-label">移動 · 推盡疾跑</div>
+            </div>
+            <div id="touch-look-zone" aria-hidden="true"></div>
+            <div id="touch-actions">
+                <button id="btn-touch-fire" class="touch-action-btn" type="button" aria-label="按住開火">開火</button>
+            </div>
+        </div>
+        <button id="btn-touch-pause" class="touch-only" type="button" aria-label="暫停遊戲">⏸</button>
+    </div>
+
+    <!-- ===================== 點擊繼續 ===================== -->
+    <div id="resume-overlay">
+        <div>🖱️ 點擊畫面繼續戰鬥</div>
+    </div>
+
+    <!-- ===================== 暫停選單 ===================== -->
+    <div id="pause-menu">
+        <h2>⏸️ 遊戲暫停</h2>
+        <button id="btn-resume">▶️ 繼續遊戲</button>
+        <div class="pause-row"><span>🖱️ 靈敏度</span><input type="range" id="sens-slider" min="0.3" max="2.5" step="0.1" value="0.8"></div>
+        <div class="pause-row"><span>🎵 音樂</span><input type="range" id="bgm-slider" min="0" max="1" step="0.05" value="0.4"></div>
+        <div class="pause-row"><span>🔊 音效</span><input type="range" id="sfx-slider" min="0" max="1" step="0.05" value="1"></div>
+        <button id="btn-quit">🚪 放棄本局，返回主選單</button>
+    </div>
+
+    <!-- ===================== 遊戲結束 ===================== -->
+    <div id="gameover-overlay">
+        <div id="gameover-scroll" tabindex="0" aria-label="本局結算及學習報告">
+        <h1 id="go-title"></h1>
+        <div id="go-detail"></div>
+        <div id="go-report"></div>
+        <button id="btn-submit-score">上傳成績並觀看排名</button>
+        <div id="go-lb-box">
+            <div id="go-my-rank" style="display:none;"></div>
+            <ol id="go-lb-list" class="lb-list"></ol>
+        </div>
+        </div>
+        <div class="gameover-actions">
+        <button id="btn-play-again">🔄 再玩一次 (同程度)</button>
+        <button id="btn-go-menu">🏠 返回主選單</button>
+        </div>
+    </div>
+
+    <div id="version-tag">Math Survival FPS V3.14</div>
+    <div style="position: absolute; bottom: 5px; left: 10px; color: rgba(255,255,255,0.35); font-size: 11px; z-index: 100; pointer-events: none;">3D 模型: Quaternius (poly.pizza) CC-BY 3.0</div>
+
+    <audio id="bgm" src="audio/bgm.mp3" loop></audio>
+    <audio id="shootSfx" src="audio/shootSfx.m4a"></audio>
+    <audio id="reloadSfx" src="audio/reloadSfx.m4a"></audio>
+    <audio id="emptyAmmoSfx" src="audio/emptyAmmoSfx.m4a"></audio>
+
+    <script type="module" src="js/viewport-layout.js?v=44"></script>
+    <script type="module" src="../../village-1/start.js"></script>
+    <script type="module" src="js/device-diagnostics.js?v=44"></script>
+
+</body>
+</html>
